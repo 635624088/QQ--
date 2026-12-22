@@ -5,16 +5,29 @@ import {
     APPSTORE_USER_AGENT,
     resolveAppstoreDevice,
 } from './appstore-device';
+import {
+    PCMGR_HOST_APP_ID,
+    newPcmgrGuid,
+    pcmgrExchangeCode,
+    pcmgrFetchBuffer,
+    type PcmgrCredentials,
+} from './pcmgr-client';
+
+export type WxLoginChannel = 'appstore' | 'pcmgr';
 
 const QR_CONNECT_URL = 'https://open.weixin.qq.com/connect/qrconnect';
 const QR_IMAGE_BASE = 'https://open.weixin.qq.com/connect/qrcode/';
 const QR_POLL_URL = 'https://long.open.weixin.qq.com/connect/l/qrconnect';
 const CALLBACK_URL = 'https://yybadaccess.3g.qq.com/pc_yyb/pcyyb_oauth';
+const PCMGR_REDIRECT_URI = 'https://security.guanjia.qq.com/login';
 const LOGIN_BUFFER_URL = 'https://yybadaccess.3g.qq.com/pc_yyb_auth/pcyyb_get_wx_login_buffer_auth';
 const USER_INFO_URL = 'https://yybadaccess.3g.qq.com/pc_yyb/pcyyb_get_user_info';
 const OAUTH_APP_ID = 'wxd44977328b36e647';
 const USER_AGENT = 'Mozilla/5.0';
 const LOGIN_BUFFER_ACCESS_KEY = 'wgrdg373hy26ww2';
+// 对齐 YYB-Go-Enhanced qr.go oauthURLFor("pcmgr")：PCMgr 渠道 qrconnect 使用默认 Mozilla/5.0。
+// 曾使用自定义 QQPCMgr/18.2 UA，扫码换来的 loginkey 在 cmd 20138 被服务端判 code=1。
+const PCMGR_USER_AGENT = 'Mozilla/5.0';
 
 export type ScanStatus = 'waiting' | 'scanned' | 'authorized' | 'cancelled' | 'expired';
 
@@ -100,6 +113,10 @@ export interface WxLoginSession {
     /** 应用宝渠道的独立设备身份：callback 会校验 guid 是否已登记。 */
     deviceGuid?: string;
     deviceQimei36?: string;
+    /** 扫码渠道：appstore（应用宝）/ pcmgr（腾讯电脑管家）。默认 appstore。 */
+    channel?: WxLoginChannel;
+    /** PCMgr 渠道凭据（code 换得），后续取 buffer / 续期复用。 */
+    pcmgrCredentials?: PcmgrCredentials;
 }
 
 interface HttpResult {
@@ -251,8 +268,38 @@ async function fetchUserInfo(
 }
 
 export class WxLoginService {
-    async createQrSession(boundGuid = '', boundQimei = ''): Promise<{ session: WxLoginSession; qr: Buffer }> {
+    /**
+     * 创建扫码会话。
+     * @param boundGuid 账号已绑定的设备 guid（应用宝 qimei/电脑管家 client_guid），重扫时复用
+     * @param boundQimei 账号已绑定的 qimei36（仅应用宝）
+     * @param channel 扫码渠道：appstore（默认）/ pcmgr（腾讯电脑管家）
+     */
+    async createQrSession(boundGuid = '', boundQimei = '', channel: WxLoginChannel = 'appstore'): Promise<{ session: WxLoginSession; qr: Buffer }> {
         const cookies = new CookieJar();
+        if (channel === 'pcmgr') {
+            // 电脑管家渠道：appid / redirect / state 均不同；设备 guid 是 32 位 hex，
+            // 无需应用宝的 WebSocket 登记。重扫时复用账号已绑定的 client_guid。
+            const guid = /^[0-9a-f]{32}$/.test(String(boundGuid || '')) ? String(boundGuid) : newPcmgrGuid();
+            const params = new URLSearchParams({
+                appid: PCMGR_HOST_APP_ID,
+                redirect_uri: PCMGR_REDIRECT_URI,
+                response_type: 'code',
+                scope: 'snsapi_login,snsapi_runtime_pcsdk',
+                state: '233',
+                self_redirect: 'true',
+            });
+            const officialHeaders = { headers: { 'User-Agent': PCMGR_USER_AGENT } };
+            const page = await request(`${QR_CONNECT_URL}?${params}`, cookies, officialHeaders);
+            if (page.status < 200 || page.status >= 300) throw new Error(`Unable to create PCMgr WeChat QR session (HTTP ${page.status})`);
+            const uuid = /\/connect\/qrcode\/([^"'>\s]+)/.exec(page.body.toString('utf8'))?.[1];
+            if (!uuid) throw new Error('Unable to parse the PCMgr WeChat QR session');
+            const qr = await request(`${QR_IMAGE_BASE}${encodeURIComponent(uuid)}`, cookies, officialHeaders);
+            if (qr.status < 200 || qr.status >= 300) throw new Error(`Unable to download PCMgr WeChat QR image (HTTP ${qr.status})`);
+            return {
+                session: { cookies, uuid, deviceGuid: guid, channel: 'pcmgr' },
+                qr: qr.body,
+            };
+        }
         // 应用宝 callback 会校验「设备 guid 是否已登记」：扫码前必须先生成并用
         // WebSocket 登记设备身份，同时把该 guid 作为 OAuth 的 state。
         // 缺这一步 callback 必返回 403 RC_NO_AUTH_ERR（YYB v0.3.22 修复点）。
@@ -275,7 +322,7 @@ export class WxLoginService {
         const qr = await request(`${QR_IMAGE_BASE}${encodeURIComponent(uuid)}`, cookies, officialHeaders);
         if (qr.status < 200 || qr.status >= 300) throw new Error(`Unable to download WeChat QR image (HTTP ${qr.status})`);
         return {
-            session: { cookies, uuid, deviceGuid: device.guid, deviceQimei36: device.qimei36 },
+            session: { cookies, uuid, deviceGuid: device.guid, deviceQimei36: device.qimei36, channel: 'appstore' },
             qr: qr.body,
         };
     }
@@ -302,7 +349,23 @@ export class WxLoginService {
 
     async confirm(session: WxLoginSession): Promise<{ openid: string; loginBuffer: string }> {
         if (!session.oauthCode) throw new Error('Waiting for scan authorization');
-        // callback 必须携带与扫码前登记一致的 guid / qimei36，并用官方 UA + Referer。
+
+        // ---- 电脑管家渠道：code 换凭据 → 私有协议取 buffer，不走 yybadaccess callback ----
+        if (session.channel === 'pcmgr') {
+            const guid = String(session.deviceGuid || '');
+            if (!guid) throw new Error('PCMgr session missing device guid');
+            const creds = await pcmgrExchangeCode(session.oauthCode, guid);
+            const loginBuffer = await pcmgrFetchBuffer(creds);
+            if (typeof loginBuffer !== 'string' || !loginBuffer) throw new Error('PCMgr login buffer response is invalid');
+            session.pcmgrCredentials = creds;
+            session.openid = creds.openid || `pcmgr:${creds.accountId}`;
+            session.nickname = creds.nickname || '';
+            session.loginBuffer = loginBuffer;
+            session.cookies.clear();
+            return { openid: session.openid, loginBuffer };
+        }
+
+        // ---- 应用宝渠道：callback 必须携带与扫码前登记一致的 guid / qimei36，并用官方 UA + Referer ----
         // 缺设备身份时应用宝在校验 code 之前就返回 403 RC_NO_AUTH_ERR。
         const guid = session.deviceGuid || 'web';
         const qimei36 = session.deviceQimei36 || '';
@@ -376,5 +439,7 @@ export class WxLoginService {
         session.refreshToken = undefined;
         session.deviceGuid = undefined;
         session.deviceQimei36 = undefined;
+        session.channel = undefined;
+        session.pcmgrCredentials = undefined;
     }
 }
