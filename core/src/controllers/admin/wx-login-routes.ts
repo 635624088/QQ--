@@ -2,7 +2,8 @@ import crypto from 'node:crypto';
 import type { Application, Request, Response } from 'express';
 import type { AdminContext } from './context';
 import { WxLoginService } from '../../services/wx-login/service';
-import type { ScanStatus, WxLoginSession } from '../../services/wx-login/service';
+import type { ScanStatus, WxLoginSession, WxLoginChannel } from '../../services/wx-login/service';
+import { pcmgrToMap } from '../../services/wx-login/pcmgr-client';
 
 export { };
 
@@ -53,8 +54,8 @@ function findTask(req: Request, res: Response): Task | null {
     if (!task || Date.now() - task.createdAt > TASK_TTL_MS) { if (task) destroy(task); res.status(404).json({ ok: false, error: 'Login task not found or expired' }); return null; }
     return task;
 }
-async function createTask(): Promise<Task> {
-    const { session, qr } = await wxLogin.createQrSession();
+async function createTask(channel: WxLoginChannel = 'appstore', boundGuid = '', boundQimei = ''): Promise<Task> {
+    const { session, qr } = await wxLogin.createQrSession(boundGuid, boundQimei, channel);
     const task: Task = { id: crypto.randomBytes(32).toString('hex'), createdAt: Date.now(), status: 'waiting', session, qr };
     tasks.set(task.id, task);
     return task;
@@ -70,7 +71,17 @@ async function consumeCode(task: Task): Promise<void> { if (task.status !== 'rea
 function mountWxLoginRoutes(app: Application, ctx: AdminContext): void {
     app.use('/api/wx-login', createAuthRequired(ctx));
 
-    app.post('/api/wx-login/tasks', async (req, res) => { if (req.body?.app_id && req.body.app_id !== TARGET_APP_ID) return res.status(400).json({ ok: false, error: 'Unsupported app_id' }); try { const task = await createTask(); res.json({ ok: true, data: { ...publicTask(task), qr_url: `/api/wx-login/tasks/${task.id}/qr` } }); } catch (error: any) { res.status(502).json({ ok: false, error: error.message }); } });
+    app.post('/api/wx-login/tasks', async (req, res) => {
+        if (req.body?.app_id && req.body.app_id !== TARGET_APP_ID) return res.status(400).json({ ok: false, error: 'Unsupported app_id' });
+        const channelRaw = String(req.body?.channel || 'appstore').toLowerCase();
+        const channel: WxLoginChannel = channelRaw === 'pcmgr' ? 'pcmgr' : 'appstore';
+        const boundGuid = String(req.body?.device_guid || req.body?.deviceGuid || '').trim();
+        const boundQimei = String(req.body?.device_qimei36 || req.body?.deviceQimei36 || '').trim();
+        try {
+            const task = await createTask(channel, boundGuid, boundQimei);
+            res.json({ ok: true, data: { ...publicTask(task), channel, qr_url: `/api/wx-login/tasks/${task.id}/qr` } });
+        } catch (error: any) { res.status(502).json({ ok: false, error: error.message }); }
+    });
     app.get('/api/wx-login/tasks/:taskId/qr', (req, res) => { const task = findTask(req, res); if (task) res.type('jpeg').send(task.qr); });
     app.delete('/api/wx-login/tasks/:taskId', (req, res) => {
         const task = tasks.get(String(req.params.taskId || ''));
@@ -80,6 +91,6 @@ function mountWxLoginRoutes(app: Application, ctx: AdminContext): void {
     });
     app.get('/api/wx-login/tasks/:taskId/status', async (req, res) => { const task = findTask(req, res); if (!task) return; try { if (!task.pending) task.pending = poll(task).finally(() => { task.pending = undefined; }); await task.pending; const data = publicTask(task); if (task.status === 'cancelled' || task.status === 'expired') destroy(task); res.json({ ok: true, data }); } catch (error: any) { task.status = 'failed'; destroy(task); res.status(502).json({ ok: false, error: error.message }); } });
     app.post('/api/wx-login/tasks/:taskId/confirm', async (req, res) => { const task = findTask(req, res); if (!task) return; try { if (!task.pending) task.pending = confirm(task).finally(() => { task.pending = undefined; }); await task.pending; res.json({ ok: true, data: publicTask(task) }); } catch (error: any) { task.status = 'failed'; destroy(task); res.status(502).json({ ok: false, error: error.message }); } });
-    app.post('/api/wx-login/tasks/:taskId/code', async (req, res) => { const task = findTask(req, res); if (!task) return; try { if (!task.pending) task.pending = consumeCode(task).finally(() => { task.pending = undefined; }); await task.pending; const openid = String(task.session.openid || ''); const loginBuffer = String(task.session.loginBuffer || ''); const deviceGuid = String(task.session.deviceGuid || ''); const deviceQimei36 = String(task.session.deviceQimei36 || ''); if (loginBuffer) rememberLoginBuffer(openid, loginBuffer); const data = { openid: task.session.openid, app_id: TARGET_APP_ID, code: task.code, nickname: task.session.nickname || '', login_buffer: loginBuffer, device_guid: deviceGuid, device_qimei36: deviceQimei36, err_msg: 'login:ok' }; destroy(task); res.json({ ok: true, data }); } catch (error: any) { task.status = 'failed'; destroy(task); res.status(502).json({ ok: false, error: error.message }); } });
+    app.post('/api/wx-login/tasks/:taskId/code', async (req, res) => { const task = findTask(req, res); if (!task) return; try { if (!task.pending) task.pending = consumeCode(task).finally(() => { task.pending = undefined; }); await task.pending; const openid = String(task.session.openid || ''); const loginBuffer = String(task.session.loginBuffer || ''); const deviceGuid = String(task.session.deviceGuid || ''); const deviceQimei36 = String(task.session.deviceQimei36 || ''); const channel = String(task.session.channel || 'appstore'); if (loginBuffer) rememberLoginBuffer(openid, loginBuffer); const pcmgrCredentials = task.session.pcmgrCredentials ? pcmgrToMap(task.session.pcmgrCredentials) : undefined; const data = { openid: task.session.openid, app_id: TARGET_APP_ID, code: task.code, nickname: task.session.nickname || '', login_buffer: loginBuffer, device_guid: deviceGuid, device_qimei36: deviceQimei36, channel, pcmgr_credentials: pcmgrCredentials, err_msg: 'login:ok' }; destroy(task); res.json({ ok: true, data }); } catch (error: any) { task.status = 'failed'; destroy(task); res.status(502).json({ ok: false, error: error.message }); } });
 }
 module.exports = { mountWxLoginRoutes, getRememberedWxLoginBuffer: getRememberedLoginBuffer };
