@@ -73,6 +73,9 @@ function normalizeAccount(raw: any): Account {
     if (deviceGuid) account.deviceGuid = deviceGuid;
     const deviceQimei36 = String(source.deviceQimei36 || '').trim();
     if (deviceQimei36) account.deviceQimei36 = deviceQimei36;
+    const channel = String(source.channel || '').trim();
+    if (channel) account.channel = channel;
+    if (source.pcmgrCredentials && typeof source.pcmgrCredentials === 'object') account.pcmgrCredentials = source.pcmgrCredentials;
     return account;
 }
 
@@ -82,7 +85,7 @@ function addOrUpdateAccount(acc: Partial<Account> & { avatarUrl?: string }): Acc
     let touchedAccountId = '';
     const source: any = acc || {};
     const cleanAccount: any = {};
-    for (const key of ['id', 'name', 'code', 'platform', 'uin', 'qq', 'avatar', 'avatarUrl', 'nick', 'loginBuffer', 'deviceGuid', 'deviceQimei36']) {
+    for (const key of ['id', 'name', 'code', 'platform', 'uin', 'qq', 'avatar', 'avatarUrl', 'nick', 'loginBuffer', 'deviceGuid', 'deviceQimei36', 'channel', 'pcmgrCredentials']) {
         if (source[key] !== undefined) cleanAccount[key] = source[key];
     }
     acc = cleanAccount;
@@ -112,6 +115,9 @@ function addOrUpdateAccount(acc: Partial<Account> & { avatarUrl?: string }): Acc
         // 应用宝设备身份必须和票据一起落盘，重扫时复用，避免多账号共用设备标识被 403。
         if (acc.deviceGuid) created.deviceGuid = acc.deviceGuid;
         if (acc.deviceQimei36) created.deviceQimei36 = acc.deviceQimei36;
+        // 电脑管家渠道：渠道标识 + 凭据一起落盘，掉线后可直接续期取 buffer。
+        if (acc.channel) created.channel = acc.channel;
+        if (acc.pcmgrCredentials) created.pcmgrCredentials = acc.pcmgrCredentials;
         data.accounts.push(created);
     }
     if (touchedAccountId) {
