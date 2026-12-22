@@ -26,6 +26,12 @@ const { createLoginTask, queryLoginStatus, getMiniappCode } = require('../servic
 const { requestQqCodeViaNapCatPlugin } = require('../services/qq-login/napcat-plugin');
 const { WxLoginService } = require('../services/wx-login/service');
 const { getNativeWxLoginCode } = require('../services/wx-login/native-protocol');
+const {
+    pcmgrFromMap,
+    pcmgrRenew,
+    pcmgrFetchBuffer,
+    pcmgrToMap,
+} = require('../services/wx-login/pcmgr-client');
 const { sendPushPlusImage } = require('../services/push');
 
 const WX_TARGET_APP_ID = 'wx5306c5978fdb76e4';
@@ -294,14 +300,38 @@ function createAutoReconnectService(options: AutoReconnectOptions) {
                     accountId: account.id,
                     accountName: account.name,
                 });
+                // 电脑管家渠道：缓存 buffer 失效时，用持久化的凭据续期并重新取 buffer，
+                // 全程免扫码。这是 PCMgr 相比应用宝的核心优势（凭据可续期）。
+                if (String((account as any).channel || '').toLowerCase() === 'pcmgr' && (account as any).pcmgrCredentials) {
+                    try {
+                        let creds = pcmgrFromMap((account as any).pcmgrCredentials);
+                        if (creds) {
+                            try { creds = await pcmgrRenew(creds); } catch { /* 续期失败仍尝试用现有凭据取 buffer */ }
+                            const freshBuffer = await pcmgrFetchBuffer(creds);
+                            if (freshBuffer) {
+                                const code = await getNativeWxLoginCode(freshBuffer, WX_TARGET_APP_ID);
+                                if (code) {
+                                    store.addOrUpdateAccount({ id: account.id, loginBuffer: freshBuffer, pcmgrCredentials: pcmgrToMap(creds) });
+                                    log('系统', `账号 ${account.name} 电脑管家凭据续期成功，免扫码换取新 Code`, { accountId: account.id, accountName: account.name });
+                                    return code;
+                                }
+                            }
+                        }
+                    } catch (renewErr: any) {
+                        log('系统', `账号 ${account.name} 电脑管家凭据续期失败，回退扫码: ${renewErr?.message || renewErr}`, { accountId: account.id, accountName: account.name });
+                    }
+                }
             }
         }
 
         const service = new WxLoginService();
         // 重扫时复用账号已绑定的设备身份，避免新设备 guid 未登记导致 callback 403。
+        // 电脑管家账号则复用 client_guid 并走 pcmgr 渠道。
+        const wxChannel: 'appstore' | 'pcmgr' = String((account as any).channel || '').toLowerCase() === 'pcmgr' ? 'pcmgr' : 'appstore';
         const { session, qr } = await service.createQrSession(
             String(account.deviceGuid || ''),
             String(account.deviceQimei36 || ''),
+            wxChannel,
         );
         try {
             // 微信二维码本体有 4 万多字节，base64 后超过 PushPlus 单条 2 万字符上限，
