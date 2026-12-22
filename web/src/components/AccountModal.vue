@@ -49,6 +49,9 @@ let wxPendingLoginBuffer = ''
 // 应用宝设备身份：callback 会校验 guid 是否已登记，必须随账号一起落盘供重扫复用。
 let wxPendingDeviceGuid = ''
 let wxPendingDeviceQimei36 = ''
+// 扫码渠道（appstore/pcmgr）与电脑管家凭据，需随账号一起落盘。
+let wxPendingChannel = ''
+let wxPendingPcmgrCredentials: any = null
 const qqTaskId = ref('')
 const qqStatus = ref('')
 const qqError = ref('')
@@ -178,13 +181,15 @@ function clearQrNameSubmitTimer() {
   }
 }
 
-async function addQrAccount(platform: 'wx' | 'qq', code: string, nickname: string, loginBuffer = '', deviceGuid = '', deviceQimei36 = '') {
+async function addQrAccount(platform: 'wx' | 'qq', code: string, nickname: string, loginBuffer = '', deviceGuid = '', deviceQimei36 = '', channel = '', pcmgrCredentials: any = null) {
   const name = form.name.trim() || nickname
   if (platform === 'wx') {
     wxPendingCode = code
     wxPendingLoginBuffer = loginBuffer
     wxPendingDeviceGuid = deviceGuid
     wxPendingDeviceQimei36 = deviceQimei36
+    wxPendingChannel = channel
+    wxPendingPcmgrCredentials = pcmgrCredentials
   }
   else
     qqPendingCode = code
@@ -214,6 +219,8 @@ async function submitPendingQrAccount(platform: 'wx' | 'qq') {
   const loginBuffer = platform === 'wx' ? wxPendingLoginBuffer : ''
   const deviceGuid = platform === 'wx' ? wxPendingDeviceGuid : ''
   const deviceQimei36 = platform === 'wx' ? wxPendingDeviceQimei36 : ''
+  const channel = platform === 'wx' ? wxPendingChannel : ''
+  const pcmgrCredentials = platform === 'wx' ? wxPendingPcmgrCredentials : null
   if (!name || !code || !props.show || activeLoginTab.value !== `${platform}_qr`)
     return
 
@@ -222,6 +229,8 @@ async function submitPendingQrAccount(platform: 'wx' | 'qq') {
     wxPendingLoginBuffer = ''
     wxPendingDeviceGuid = ''
     wxPendingDeviceQimei36 = ''
+    wxPendingChannel = ''
+    wxPendingPcmgrCredentials = null
     wxError.value = ''
     wxStatus.value = props.editData ? '正在重新登录...' : '正在添加账号...'
   }
@@ -239,6 +248,10 @@ async function submitPendingQrAccount(platform: 'wx' | 'qq') {
     payload.device_guid = deviceGuid
   if (deviceQimei36)
     payload.device_qimei36 = deviceQimei36
+  if (channel)
+    payload.channel = channel
+  if (pcmgrCredentials)
+    payload.pcmgr_credentials = pcmgrCredentials
   const saved = await addAccount(payload, !!props.editData)
   if (!saved && props.show && activeLoginTab.value === `${platform}_qr`) {
     if (platform === 'wx') {
@@ -246,6 +259,8 @@ async function submitPendingQrAccount(platform: 'wx' | 'qq') {
       wxPendingLoginBuffer = loginBuffer
       wxPendingDeviceGuid = deviceGuid
       wxPendingDeviceQimei36 = deviceQimei36
+      wxPendingChannel = channel
+      wxPendingPcmgrCredentials = pcmgrCredentials
     }
     else
       qqPendingCode = code
@@ -369,10 +384,12 @@ async function getWxCodeAndAdd(taskId: string, flowVersion: number) {
   const loginBuffer = String(codeResult.data?.data?.login_buffer || '').trim()
   const deviceGuid = String(codeResult.data?.data?.device_guid || '').trim()
   const deviceQimei36 = String(codeResult.data?.data?.device_qimei36 || '').trim()
+  const channel = String(codeResult.data?.data?.channel || '').trim()
+  const pcmgrCredentials = codeResult.data?.data?.pcmgr_credentials || null
   if (!code)
     throw new Error('未获取到登录 Code')
 
-  await addQrAccount('wx', code, nickname, loginBuffer, deviceGuid, deviceQimei36)
+  await addQrAccount('wx', code, nickname, loginBuffer, deviceGuid, deviceQimei36, channel, pcmgrCredentials)
 }
 
 async function confirmWxLogin(taskId: string, flowVersion: number) {
@@ -465,7 +482,7 @@ async function startWxLogin() {
   const flowVersion = wxFlowVersion
   wxLoading.value = true
   try {
-    const response = await api.post('/api/wx-login/tasks', { app_id: 'wx5306c5978fdb76e4' })
+    const response = await api.post('/api/wx-login/tasks', { app_id: 'wx5306c5978fdb76e4', channel: 'pcmgr' })
     const task = response.data?.data
     const taskId = String(task?.task_id || '')
     if (!taskId)
