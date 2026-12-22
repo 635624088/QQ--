@@ -732,7 +732,7 @@ async function copyToken() {
               <span>Web v{{ version }}</span>
               <a
                 v-if="!hideRepo"
-                href="https://github.com/liyangpengs/qq-farm-bot"
+                href="https://github.com/635624088/QQ--"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="开源地址"
@@ -777,7 +777,7 @@ async function copyToken() {
             <a
               v-if="!hideRepo"
               class="sidebar-footer__icon"
-              href="https://github.com/liyangpengs/qq-farm-bot"
+              href="https://github.com/635624088/QQ--"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="查看项目版本与开源地址"
