@@ -100,11 +100,17 @@ function mountAccountRoutes(app: Application, ctx: AdminContext): void {
                 const explicitQimei = String((payload as any).device_qimei36 || (payload as any).deviceQimei36 || '').trim();
                 if (explicitGuid) (payload as any).deviceGuid = explicitGuid;
                 if (explicitQimei) (payload as any).deviceQimei36 = explicitQimei;
+                // 电脑管家渠道：channel + 凭据落盘，供掉线后续期 / 重新取 buffer。
+                const channel = String((payload as any).channel || '').trim();
+                if (channel) (payload as any).channel = channel;
+                const pcmgrCreds = (payload as any).pcmgr_credentials || (payload as any).pcmgrCredentials;
+                if (pcmgrCreds && typeof pcmgrCreds === 'object') (payload as any).pcmgrCredentials = pcmgrCreds;
                 // openid / login_buffer 只是换码凭据，不属于账号的展示字段。
                 delete (payload as any).openid;
                 delete (payload as any).login_buffer;
                 delete (payload as any).device_guid;
                 delete (payload as any).device_qimei36;
+                delete (payload as any).pcmgr_credentials;
             }
             let wasRunning = false;
             if (isUpdate && ctx.provider.isAccountRunning) {
