@@ -617,6 +617,7 @@ function applyRuntimeConfig(snapshot: any, syncNow: boolean = false): number {
     }
 
     if (loginReady) {
+        if (typeof restaurantAutomation.resetSchedule === 'function') restaurantAutomation.resetSchedule();
         refreshFarmCheckLoop(200);
         refreshFriendCheckLoop(200);
         resetUnifiedSchedule();

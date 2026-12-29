@@ -65,6 +65,7 @@ const modules = [
   { label: '所有模块', value: '' },
   { label: '农场', value: 'farm' },
   { label: '牧场', value: 'ranch' },
+  { label: '餐厅', value: 'restaurant' },
   { label: '好友', value: 'friend' },
   { label: '仓库', value: 'warehouse' },
   { label: '任务', value: 'task' },
@@ -126,6 +127,14 @@ const events = [
   { label: '牧场任务', value: 'ranch_task_claim' },
   { label: '牧场分享礼包', value: 'ranch_daily_share' },
   { label: '牧场每日福利', value: 'ranch_daily_benefit' },
+  { label: '餐厅自动经营', value: 'restaurant_auto' },
+  { label: '餐厅装修扩建', value: 'restaurant_build' },
+  { label: '餐厅研发菜品', value: 'restaurant_research' },
+  { label: '餐厅偷师', value: 'restaurant_study' },
+  { label: '餐厅任务领奖', value: 'restaurant_task_claim' },
+  { label: '餐厅每日礼包', value: 'restaurant_daily_gift' },
+  { label: '餐厅每日分享', value: 'restaurant_daily_share' },
+  { label: '餐厅场景恢复', value: 'restaurant_scene_restore' },
 ]
 
 const eventLabelMap: Record<string, string> = Object.fromEntries(
@@ -141,9 +150,15 @@ function isRanchLog(log: any) {
   return log.meta?.module === 'ranch' || String(log.meta?.event || '').startsWith('ranch_') || log.tag === '牧场'
 }
 
+function isRestaurantLog(log: any) {
+  return log.meta?.module === 'restaurant' || String(log.meta?.event || '').startsWith('restaurant_') || log.tag === '餐厅'
+}
+
 function getModuleLabel(log: any) {
   if (isRanchLog(log))
     return '牧场'
+  if (isRestaurantLog(log))
+    return '餐厅'
   return modules.find(module => module.value && module.value === log.meta?.module)?.label || log.tag
 }
 

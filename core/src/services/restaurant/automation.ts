@@ -650,4 +650,8 @@ async function run(): Promise<void> {
     }
 }
 
-module.exports = { getRoutineState, nextRunAt, run, claimEvents, claimEventsManual, SWITCH_KEYS };
+function resetSchedule(): void {
+    nextCheckAt = 0;
+}
+
+module.exports = { getRoutineState, nextRunAt, resetSchedule, run, claimEvents, claimEventsManual, SWITCH_KEYS };

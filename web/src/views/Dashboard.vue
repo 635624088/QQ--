@@ -83,6 +83,8 @@ const hasActiveLogFilter = computed(() =>
 const modules = [
   { label: '所有模块', value: '' },
   { label: '农场', value: 'farm' },
+  { label: '牧场', value: 'ranch' },
+  { label: '餐厅', value: 'restaurant' },
   { label: '好友', value: 'friend' },
   { label: '仓库', value: 'warehouse' },
   { label: '任务', value: 'task' },
@@ -114,6 +116,14 @@ const events = [
   { label: '土地解锁', value: 'unlock_land' },
   { label: '好友巡查', value: 'friend_cycle' },
   { label: '访问好友', value: 'visit_friend' },
+  { label: '餐厅自动经营', value: 'restaurant_auto' },
+  { label: '餐厅装修扩建', value: 'restaurant_build' },
+  { label: '餐厅研发菜品', value: 'restaurant_research' },
+  { label: '餐厅偷师', value: 'restaurant_study' },
+  { label: '餐厅任务领奖', value: 'restaurant_task_claim' },
+  { label: '餐厅每日礼包', value: 'restaurant_daily_gift' },
+  { label: '餐厅每日分享', value: 'restaurant_daily_share' },
+  { label: '餐厅场景恢复', value: 'restaurant_scene_restore' },
 ]
 
 const eventLabelMap: Record<string, string> = Object.fromEntries(
@@ -122,6 +132,14 @@ const eventLabelMap: Record<string, string> = Object.fromEntries(
 
 function getEventLabel(event: string) {
   return eventLabelMap[event] || event
+}
+
+function getModuleLabel(log: any) {
+  if (log?.meta?.module === 'restaurant' || String(log?.meta?.event || '').startsWith('restaurant_') || log?.tag === '餐厅')
+    return '餐厅'
+  if (log?.meta?.module === 'ranch' || String(log?.meta?.event || '').startsWith('ranch_') || log?.tag === '牧场')
+    return '牧场'
+  return modules.find(module => module.value && module.value === log?.meta?.module)?.label || log?.tag || ''
 }
 
 const logs = [
@@ -686,7 +704,7 @@ useIntervalFn(updateCountdowns, 1000)
               <span class="log-row__time">
                 {{ formatLogTime(group.log.time) }}
               </span>
-              <span class="log-row__tag">{{ group.log.tag }}</span>
+              <span class="log-row__tag">{{ getModuleLabel(group.log) }}</span>
               <span class="log-row__body">
                 <span v-if="group.log.meta?.event" class="log-row__event">{{ getEventLabel(group.log.meta.event) }}</span>
                 <span class="log-row__msg">{{ group.log.msg }}</span>

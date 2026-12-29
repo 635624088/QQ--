@@ -15,7 +15,25 @@ export type FertilizerMode = 'both' | 'normal' | 'organic' | 'smart' | 'none' | 
 
 export type FertilizerLandType = 'blue-crystal' | 'purple-gold' | 'gold' | 'black' | 'red' | 'normal';
 
-export interface AutomationConfig extends RanchAutomationConfig {
+export interface RestaurantAutomationConfig {
+  restaurant_auto_orders: boolean;
+  restaurant_auto_restock: boolean;
+  restaurant_auto_research: boolean;
+  restaurant_auto_study: boolean;
+  restaurant_auto_staff_claim: boolean;
+  restaurant_auto_hire: boolean;
+  restaurant_auto_use_takeout: boolean;
+  restaurant_event_claim: boolean;
+  restaurant_auto_tasks: boolean;
+  restaurant_auto_daily_gift: boolean;
+  restaurant_auto_build: boolean;
+  restaurant_auto_skin: boolean;
+  restaurant_auto_share: boolean;
+  restaurant_check_seconds: number;
+  restaurant_restock_threshold_percent: number;
+}
+
+export interface AutomationConfig extends RanchAutomationConfig, RestaurantAutomationConfig {
   farm: boolean;
   farm_harvest_tiangong: boolean;
   farm_push: boolean;

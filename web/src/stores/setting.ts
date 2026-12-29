@@ -38,6 +38,21 @@ export interface AutomationConfig {
   ranch_shed_animal?: number
   ranch_coop_cub_priority?: number[]
   ranch_shed_cub_priority?: number[]
+  restaurant_auto_orders?: boolean
+  restaurant_auto_restock?: boolean
+  restaurant_auto_research?: boolean
+  restaurant_auto_study?: boolean
+  restaurant_auto_staff_claim?: boolean
+  restaurant_auto_hire?: boolean
+  restaurant_auto_use_takeout?: boolean
+  restaurant_event_claim?: boolean
+  restaurant_auto_tasks?: boolean
+  restaurant_auto_daily_gift?: boolean
+  restaurant_auto_build?: boolean
+  restaurant_auto_skin?: boolean
+  restaurant_auto_share?: boolean
+  restaurant_check_seconds?: number
+  restaurant_restock_threshold_percent?: number
   farm?: boolean
   farm_harvest_tiangong?: boolean
   farm_push?: boolean
@@ -194,7 +209,23 @@ function createDefaultSettings(): SettingsState {
     bagSeedFallbackStrategy: 'level',
     intervals: {},
     friendQuietHours: { enabled: false, start: '23:00', end: '07:00', continueFarm: true },
-    automation: {},
+    automation: {
+      restaurant_auto_orders: true,
+      restaurant_auto_restock: true,
+      restaurant_auto_research: true,
+      restaurant_auto_study: true,
+      restaurant_auto_staff_claim: true,
+      restaurant_auto_hire: true,
+      restaurant_auto_use_takeout: true,
+      restaurant_event_claim: true,
+      restaurant_auto_tasks: true,
+      restaurant_auto_daily_gift: true,
+      restaurant_auto_build: true,
+      restaurant_auto_skin: true,
+      restaurant_auto_share: true,
+      restaurant_check_seconds: 20,
+      restaurant_restock_threshold_percent: 30,
+    },
     ui: {},
     offlineReminder: {
       channel: 'webhook',
