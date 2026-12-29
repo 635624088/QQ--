@@ -152,7 +152,14 @@ function decorateDish(row: any, progress?: any) {
             startAtMs: toNum(progress.research_progress.start_at_ms), durationMs: toNum(progress.research_progress.duration_ms),
             endAtMs: toNum(progress.research_progress.end_at_ms), popupUnshown: !!progress.research_progress.popup_unshown,
         } : null,
-        trialProgress: progress?.trial_progress || null,
+        trialProgress: progress?.trial_progress ? {
+            failCount: toNum(progress.trial_progress.fail_count),
+            canReveal: !!progress.trial_progress.can_reveal,
+            ingredientIds: (progress.trial_progress.ingredient_ids || []).map(toNum),
+        } : null,
+        ingredientCount: toNum(idle?.ingredient_count),
+        candidateIngredients: String(idle?.candidate_ingredients || '').split(';').map((x: string) => toNum(x)).filter(Boolean),
+        hintCost: idle?.hint_cost || '',
     };
 }
 
@@ -173,6 +180,7 @@ async function getRecipesData(): Promise<any> {
         settings: overview?.settings || null,
         dishes: dishCatalog(overview),
         cuisines: cfg.cuisines,
+        ingredients: cfg.ingredients,
     };
 }
 

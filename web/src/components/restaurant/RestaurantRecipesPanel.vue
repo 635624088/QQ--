@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { NButton } from 'naive-ui/es/button'
+import { NCard } from 'naive-ui/es/card'
+import { NModal } from 'naive-ui/es/modal'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -21,6 +23,16 @@ const activeType = ref<'主餐' | '配餐' | '全部'>('主餐')
 const activeCuisine = ref(0)
 const keyword = ref('')
 const selectedSlot = ref(0)
+const trialOpen = ref(false)
+const trialDish = ref<any>(null)
+const trialPicked = ref<number[]>([])
+const trialResult = ref<any>(null)
+const ingredients = computed<any[]>(() => data.value?.ingredients || [])
+const ingredientName = (id: number) => ingredients.value.find((x: any) => Number(x.ingredient_id) === Number(id))?.name || `食材 #${id}`
+const trialCandidates = computed<number[]>(() => trialDish.value?.candidateIngredients || [])
+const trialNeed = computed(() => Number(trialDish.value?.ingredientCount || 0))
+const trialProgress = computed<any>(() => trialDish.value?.trialProgress || null)
+const trialSlots = computed<any[]>(() => trialResult.value?.slots || [])
 
 const filtered = computed(() => dishes.value.filter((dish) => {
   if (activeType.value !== '全部' && dish.type !== activeType.value) return false
@@ -44,6 +56,65 @@ async function run(action: string, input: any, message: string) {
   catch { toast.error(restaurantStore.error || '操作失败') }
 }
 async function research(dish: any) { await run('researchRecipe', { dishId: dish.dishId }, `开始研发 ${dish.name}`) }
+function openTrial(dish: any) {
+  trialDish.value = dish
+  trialPicked.value = []
+  trialResult.value = null
+  trialOpen.value = true
+}
+function toggleIngredient(id: number) {
+  const key = Number(id)
+  const idx = trialPicked.value.indexOf(key)
+  if (idx >= 0) trialPicked.value.splice(idx, 1)
+  else if (trialPicked.value.length < trialNeed.value) trialPicked.value.push(key)
+}
+async function submitTrial() {
+  if (!currentAccountId.value || !trialDish.value || trialPicked.value.length !== trialNeed.value) return
+  try {
+    const reply = await restaurantStore.operate(currentAccountId.value, 'trialRecipe', {
+      dishId: trialDish.value.dishId,
+      ingredientIds: trialPicked.value,
+    })
+    const raw = reply || {}
+    const progress = raw.trialProgress || raw.trial_progress || null
+    trialResult.value = {
+      matched: !!raw.matched,
+      slots: (raw.slots || []).map((slot: any) => ({
+        ingredientId: Number(slot.ingredientId ?? slot.ingredient_id),
+        match: !!slot.match,
+      })),
+      trialProgress: progress ? {
+        failCount: Number(progress.failCount ?? progress.fail_count ?? 0),
+        canReveal: !!(progress.canReveal ?? progress.can_reveal),
+        ingredientIds: (progress.ingredientIds ?? progress.ingredient_ids ?? []).map((x: any) => Number(x)),
+      } : null,
+    }
+    if (raw.matched) {
+      toast.success(`试配成功：${trialDish.value.name}，现在可以研发了`)
+      await load()
+      const dishId = Number(trialDish.value.dishId)
+      trialDish.value = dishes.value.find((x: any) => Number(x.dishId) === dishId) || trialDish.value
+    } else {
+      toast.info('试配未匹配，请根据槽位反馈调整食材')
+    }
+  } catch { toast.error(restaurantStore.error || '试配失败') }
+}
+async function revealTrial() {
+  if (!currentAccountId.value || !trialDish.value) return
+  try {
+    const reply = await restaurantStore.operate(currentAccountId.value, 'revealRecipe', { dishId: trialDish.value.dishId })
+    const ids = (reply?.ingredientIds ?? reply?.ingredient_ids ?? []).map((x: any) => Number(x)).filter(Boolean)
+    if (ids.length) {
+      trialPicked.value = ids.slice(0, trialNeed.value || ids.length)
+      toast.success('已揭示配方，确认食材后提交试配')
+    } else toast.info('暂无可揭示的配方提示')
+  } catch { toast.error(restaurantStore.error || '查看配方提示失败') }
+}
+async function trialAndResearch() {
+  const dish = trialDish.value
+  trialOpen.value = false
+  if (dish) await research(dish)
+}
 async function speedUp(dish: any) { await run('speedUpResearch', { dishId: dish.dishId, count: 1 }, `已加速 ${dish.name}`) }
 async function replaceDish(dish: any) {
   const slotId = selectedSlot.value || (dish.type === '主餐' ? mainSlots.value[0]?.slot_id : sideSlots.value[0]?.slot_id)
@@ -127,6 +198,7 @@ onMounted(() => { void load() })
             <div v-if="dish.cond" class="mt-1 text-[11px] text-gray-400">{{ dish.cond }}</div>
             <div v-if="dish.researchProgress" class="mt-2 text-xs text-amber-600">研发中 · 结束 {{ new Date(Number(dish.researchProgress.endAtMs)).toLocaleString() }}</div>
             <div class="mt-2 flex flex-wrap gap-2">
+              <NButton v-if="Number(dish.recipeState) !== 2 && Number(dish.recipeState) !== 4 && Number(dish.ingredientCount) > 0" size="tiny" :disabled="busy" @click="openTrial(dish)">试配</NButton>
               <NButton v-if="Number(dish.recipeState) === 1" size="tiny" type="primary" :disabled="busy" @click="research(dish)">研发</NButton>
               <NButton v-if="Number(dish.recipeState) === 4" size="tiny" :disabled="busy" @click="speedUp(dish)">加速</NButton>
               <NButton v-if="Number(dish.recipeState) === 2" size="tiny" :disabled="busy" @click="replaceDish(dish)">上架 / 替换</NButton>
@@ -135,6 +207,48 @@ onMounted(() => { void load() })
         </div>
       </section>
     </template>
+    <NModal :show="trialOpen" :mask-closable="!busy" :close-on-esc="!busy" @update:show="value => !value && !busy && (trialOpen = false)">
+      <NCard class="max-h-[85vh] w-[min(680px,92vw)] overflow-y-auto" :title="trialDish ? `试配配方 · ${trialDish.name}` : '试配配方'" :bordered="false" :closable="!busy">
+        <div v-if="trialDish" class="space-y-3">
+          <div class="rounded-xl bg-amber-50 p-3 text-sm dark:bg-amber-950/40">
+            <div class="font-bold">{{ trialDish.name }} <small class="text-xs font-normal text-gray-500">#{{ trialDish.dishId }}</small></div>
+            <p class="mt-1 text-xs text-gray-600 dark:text-gray-300">根据菜名与描述，从候选食材中选出 {{ trialNeed }} 种食材试配；试配成功后即可研发。</p>
+            <p v-if="trialDish.description" class="mt-1 text-xs text-gray-500">{{ trialDish.description }}</p>
+            <div v-if="trialProgress" class="mt-2 text-xs text-gray-500">
+              已试配失败 {{ trialProgress.failCount }} 次
+              <span v-if="trialProgress.canReveal" class="ml-2 text-amber-600">· 可查看配方提示</span>
+              <span v-if="trialProgress.ingredientIds && trialProgress.ingredientIds.length"> · 线索食材：{{ trialProgress.ingredientIds.map(ingredientName).join('、') }}</span>
+            </div>
+          </div>
+          <div>
+            <div class="mb-2 flex items-center justify-between text-xs text-gray-500">
+              <span>候选食材（已选 {{ trialPicked.length }} / {{ trialNeed }}）</span>
+              <span v-if="trialDish.hintCost">提示花费 {{ trialDish.hintCost }}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <button v-for="id in trialCandidates" :key="id" type="button" class="rounded-lg border px-2 py-1.5 text-left text-xs" :class="trialPicked.includes(Number(id)) ? 'border-amber-500 bg-amber-500 text-white' : 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900'" @click="toggleIngredient(Number(id))">
+                {{ ingredientName(Number(id)) }}
+              </button>
+            </div>
+          </div>
+          <div v-if="trialSlots.length" class="rounded-xl border border-gray-200 p-3 text-xs dark:border-gray-700">
+            <div class="mb-2 font-bold">本次试配反馈：{{ trialResult?.matched ? '全部匹配，试配成功！' : '尚未完全匹配，再试一次' }}</div>
+            <div class="flex flex-wrap gap-2">
+              <span v-for="(slot, i) in trialSlots" :key="i" class="rounded-full px-2 py-1" :class="slot.match ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">
+                {{ ingredientName(slot.ingredientId) }} {{ slot.match ? '✓' : '✗' }}
+              </span>
+            </div>
+            <div v-if="trialResult?.trialProgress?.canReveal" class="mt-2 text-amber-600">失败次数已达提示条件，可点击「查看配方提示」。</div>
+          </div>
+          <div class="flex flex-wrap justify-end gap-2 pt-1">
+            <NButton v-if="trialProgress?.canReveal || trialResult?.trialProgress?.canReveal" size="small" :disabled="busy" @click="revealTrial">查看配方提示</NButton>
+            <NButton size="small" :disabled="busy" @click="trialOpen = false">关闭</NButton>
+            <NButton v-if="trialResult?.matched" size="small" type="primary" :disabled="busy" @click="trialAndResearch">立即研发</NButton>
+            <NButton v-else size="small" type="primary" :disabled="busy || trialPicked.length !== trialNeed" @click="submitTrial">提交试配</NButton>
+          </div>
+        </div>
+      </NCard>
+    </NModal>
   </div>
 </template>
 
