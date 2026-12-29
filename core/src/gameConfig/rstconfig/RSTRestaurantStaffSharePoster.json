@@ -1,0 +1,58 @@
+[
+  {
+    "key": "employee_slackTrust",
+    "title": "划水摸鱼·得手",
+    "desc": "就歇五分钟，就五分钟！",
+    "scene_res": "gui/texture/studyImg/shareImg/img_rst_staff_share_toBoss_1_1/spriteFrame",
+    "text_res": "gui/texture/studyImg/sharetxt/img_rst_staff_share_toBoss_1_1/spriteFrame"
+  },
+  {
+    "key": "employee_diligentTrust",
+    "title": "双向奔赴",
+    "desc": "米其林：收到了，在评了！",
+    "scene_res": "gui/texture/studyImg/shareImg/img_rst_staff_share_toBoss_1_2/spriteFrame",
+    "text_res": "gui/texture/studyImg/sharetxt/img_rst_staff_share_toBoss_1_2/spriteFrame"
+  },
+  {
+    "key": "employer_diligentTrust",
+    "title": "双向奔赴",
+    "desc": "这勺，我必须颠出名堂！",
+    "scene_res": "gui/texture/studyImg/shareImg/img_rst_staff_share_toStaff_1_1/spriteFrame",
+    "text_res": "gui/texture/studyImg/sharetxt/img_rst_staff_share_toStaff_1_1/spriteFrame"
+  },
+  {
+    "key": "employer_diligentCheck",
+    "title": "查岗遇劳模",
+    "desc": "加油！月亮不睡我不睡！",
+    "scene_res": "gui/texture/studyImg/shareImg/img_rst_staff_share_toStaff_1_2/spriteFrame",
+    "text_res": "gui/texture/studyImg/sharetxt/img_rst_staff_share_toStaff_1_2/spriteFrame"
+  },
+  {
+    "key": "employee_slackCheck",
+    "title": "是鱼先动的手",
+    "desc": "这勺累了，非要休息会儿！",
+    "scene_res": "gui/texture/studyImg/shareImg/img_rst_staff_share_toBoss_2_1/spriteFrame",
+    "text_res": "gui/texture/studyImg/sharetxt/img_rst_staff_share_toBoss_2_1/spriteFrame"
+  },
+  {
+    "key": "employee_diligentCheck",
+    "title": "有信任 但不多",
+    "desc": "哇！这桌子能照镜子了！",
+    "scene_res": "gui/texture/studyImg/shareImg/img_rst_staff_share_toBoss_2_2/spriteFrame",
+    "text_res": "gui/texture/studyImg/sharetxt/img_rst_staff_share_toBoss_2_2/spriteFrame"
+  },
+  {
+    "key": "employer_slackCheck",
+    "title": "抓获摸鱼仔",
+    "desc": "工资狠狠扣，充当停床费！",
+    "scene_res": "gui/texture/studyImg/shareImg/img_rst_staff_share_toStaff_2_1/spriteFrame",
+    "text_res": "gui/texture/studyImg/sharetxt/img_rst_staff_share_toStaff_2_1/spriteFrame"
+  },
+  {
+    "key": "employer_slackTrust",
+    "title": "信任错付",
+    "desc": "这是洗碗池，不是汤泉馆！",
+    "scene_res": "gui/texture/studyImg/shareImg/img_rst_staff_share_toStaff_2_2/spriteFrame",
+    "text_res": "gui/texture/studyImg/sharetxt/img_rst_staff_share_toStaff_2_2/spriteFrame"
+  }
+]

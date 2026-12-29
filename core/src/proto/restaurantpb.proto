@@ -1,0 +1,1262 @@
+syntax = "proto3";
+package gamepb.restaurantpb;
+
+import "corepb.proto";
+import "shoppb.proto";
+
+message Buff {
+    int32 type = 1;
+    int64 grade = 2;
+    int64 effect_value = 3;
+    int64 day_start = 4;
+    string name = 5;
+    int64 end_time = 6;
+    int64 cfg_id = 7;
+    int64 scope_kind = 8;
+    int64 scope_role = 9;
+}
+
+message BuildRedDot {
+    repeated int64 new_furniture_ids = 1;
+    repeated int64 new_skin_ids = 2;
+    repeated int64 unlocked_furniture_ids = 3;
+    repeated int64 unlocked_skin_ids = 4;
+}
+
+message BuildRedDotNotify {
+    BuildRedDot red_dot = 1;
+}
+
+message BusinessForecast {
+    int64 sell_out_at_ms = 1;
+    int64 coin_per_hour = 2;
+    int64 exp_per_hour = 3;
+    int64 orders_per_hour = 4;
+}
+
+message BusinessForecastNotify {
+    BusinessForecast business_forecast = 1;
+}
+
+message BuyLayoutReply {
+    LayoutSet layout_set = 1;
+    repeated LayoutProduct products = 2;
+    repeated corepb.Item costs = 3;
+}
+
+message BuyLayoutRequest {
+    int64 layout_id = 1;
+    repeated corepb.Item expected_costs = 2;
+}
+
+message ChangeStaffJobRequest {
+    int64 employment_id = 1;
+    int32 job = 2;
+}
+
+message ChangeStaffJobResponse {
+    Staff staff = 1;
+}
+
+message CheckoutReceipt {
+    int64 order_id = 1;
+    int64 place_id = 2;
+    int64 main_dish_id = 3;
+    int64 coin = 4;
+    int64 exp = 5;
+    int64 side_dish_id = 6;
+}
+
+message ClaimEmploymentRewardRequest {
+    repeated int64 employment_ids = 1;
+}
+
+message ClaimEmploymentRewardResponse {
+    repeated int64 employment_ids = 1;
+    repeated corepb.Item rewards = 2;
+}
+
+message ClaimWageRequest {
+    repeated int64 employment_ids = 1;
+}
+
+message ClaimWageResponse {
+    repeated int64 employment_ids = 1;
+    corepb.Item wage = 2;
+}
+
+message CleanSocialItemsReply {
+    repeated SocialItem social_items = 1;
+    int64 cleaned_count = 2;
+}
+
+message CleanSocialItemsRequest {
+    repeated int64 instance_ids = 1;
+}
+
+message CleanTrashReply {
+    repeated Trash trashes = 1;
+    repeated corepb.Item rewards = 2;
+    int64 cleaned_count = 3;
+    map<int64, TrashCleanResult> clean_results = 4;
+    TrashSpecialItem special_item = 5;
+}
+
+message CleanTrashRequest {
+    int64 host_gid = 1;
+    repeated int64 trash_ids = 2;
+}
+
+message Cover {
+    int64 item_id = 1;
+    repeated int64 cell_ids = 2;
+}
+
+message CoverChange {
+    int64 item_id = 1;
+    repeated int64 cell_ids = 2;
+}
+
+message CreateRestaurantReply {
+    Restaurant restaurant = 1;
+}
+
+message CreateRestaurantRequest {
+    string name = 1;
+    int64 cuisine_id = 2;
+    int64 character_id = 3;
+}
+
+message DecorBuff {
+    int32 type = 1;
+    int64 effect_value = 2;
+}
+
+message DecorLevelReward {
+    int64 level = 1;
+    int64 required_score = 2;
+    repeated DecorBuff buffs = 3;
+}
+
+message DecorScore {
+    int64 total_score = 1;
+    int64 furniture_score = 2;
+    int64 expansion_score = 3;
+    int64 skin_score = 4;
+    int64 decor_level = 5;
+    int64 next_decor_level_score = 6;
+    repeated DecorBuff buffs = 7;
+}
+
+message DecorScoreBrief {
+    int64 total_score = 1;
+    int64 decor_level = 2;
+    repeated DecorBuff buffs = 3;
+}
+
+message DecorScoreChange {
+    DecorScore before = 1;
+    DecorScore after = 2;
+}
+
+message DishSlot {
+    int64 slot_id = 1;
+    bool unlocked = 2;
+    int32 slot_type = 3;
+    int64 dish_id = 4;
+    int64 remaining = 5;
+    int64 capacity = 6;
+}
+
+message DishSlotCapacityChange {
+    int64 slot_id = 1;
+    int64 old_capacity = 2;
+    int64 new_capacity = 3;
+}
+
+message DishSlots {
+    repeated DishSlot main_slot = 1;
+    repeated DishSlot side_slot = 2;
+}
+
+message DismissStaffRequest {
+    int64 employment_id = 1;
+}
+
+message DismissStaffResponse {
+    int64 employment_id = 1;
+    corepb.Item refund = 2;
+}
+
+message DispatchStudyReply {
+    int64 dispatch_id = 1;
+    StudyPreview preview = 2;
+    int64 protection_end_at = 3;
+    int64 recall_ready_at = 4;
+}
+
+message DispatchStudyRequest {
+    int64 host_gid = 1;
+    int64 dish_id = 2;
+    int32 host_type = 3;
+}
+
+message EmployeeState {
+    int32 hire_state = 1;
+    repeated Employment active = 2;
+    repeated Employment history = 3;
+    repeated Buff today_buffs = 4;
+}
+
+message EmployerState {
+    repeated Staff staffs = 1;
+    int64 max_staffs = 2;
+    repeated StaffQuota quotas = 3;
+}
+
+message Employment {
+    int64 employment_id = 1;
+    Profile profile = 2;
+    RestaurantBrief shop = 3;
+    repeated Buff buffs = 4;
+    int64 start_at = 5;
+    int64 end_at = 6;
+    int64 expect_wage = 7;
+    int64 actual_wage = 8;
+    int32 status = 9;
+    int64 work_sec = 10;
+    int32 reason = 11;
+    repeated TrustCheck trust_checks = 12;
+    int32 job = 13;
+    int64 settled_wage = 14;
+}
+
+message EmploymentRecord {
+    int64 employment_id = 1;
+    Profile profile = 2;
+    int32 job = 3;
+    int64 start_at = 4;
+    int64 end_at = 5;
+    int64 work_sec = 6;
+    int32 reason = 7;
+    int64 base_wage = 8;
+    int64 employee_base = 9;
+    int64 employee_penalty = 10;
+    int64 employee_final = 11;
+    int64 employer_refund = 12;
+    repeated TrustCheck trust_checks = 13;
+    repeated corepb.Item claimable_rewards = 14;
+    int64 claimed_at = 15;
+}
+
+message EvictLearnerReply {
+    corepb.Item actual_tuition = 1;
+    corepb.Item daily_tuition_earned = 2;
+    bool billed_learner = 3;
+    int64 learned_sec = 4;
+}
+
+message EvictLearnerRequest {
+    int64 learner_gid = 1;
+    int64 dispatch_id = 2;
+    string preview_token = 3;
+}
+
+message ExpandLayoutReply {
+    Layout layout = 1;
+    DecorScoreChange score_change = 2;
+    repeated corepb.Item costs = 3;
+    Expansion expansion = 4;
+    repeated SocialItem social_items = 5;
+}
+
+message ExpandLayoutRequest {
+    int64 x_cells = 1;
+    int64 y_cells = 2;
+}
+
+message Expansion {
+    int64 x = 1;
+    int64 y = 2;
+    int64 count = 3;
+}
+
+message ExposeLearnerReply {
+    Learner learner = 1;
+}
+
+message ExposeLearnerRequest {
+    int64 host_gid = 1;
+    int64 learner_gid = 2;
+    int64 dispatch_id = 3;
+}
+
+message Furniture {
+    int64 instance_id = 1;
+    int64 item_id = 2;
+    int64 level = 3;
+    Placement placement = 4;
+    Skin skin = 5;
+    repeated FurnitureBuff buffs = 6;
+}
+
+message FurnitureBuff {
+    int64 cfg_id = 1;
+    int32 type = 2;
+    int64 effect_value = 3;
+}
+
+message FurnitureLimit {
+    int32 type = 1;
+    int64 count = 2;
+}
+
+message GetAllRecipeProgressRequest {
+}
+
+message GetBuildInventoryReply {
+    repeated Furniture furnitures = 1;
+    repeated shoppb.GoodsInfo furniture_goods = 2;
+    map<int64, int64> limit_by_furniture_type = 3;
+    map<int64, int64> owned_by_furniture_type = 4;
+    repeated int64 skin_ids = 5;
+    repeated shoppb.GoodsInfo skin_goods = 6;
+    BuildRedDot red_dot = 7;
+}
+
+message GetBuildInventoryRequest {
+}
+
+message GetDecorLevelRewardsReply {
+    repeated DecorLevelReward levels = 1;
+}
+
+message GetDecorLevelRewardsRequest {
+}
+
+message GetEmployOverviewRequest {
+}
+
+message GetEmployOverviewResponse {
+    EmployerState employer_state = 1;
+    EmployeeState employee_state = 2;
+    repeated Buff active_buffs = 3;
+}
+
+message GetEmploymentRecordsRequest {
+}
+
+message GetEmploymentRecordsResponse {
+    repeated EmploymentRecord records = 1;
+    repeated corepb.Item pending_rewards = 2;
+}
+
+message GetFurnitureLimitsReply {
+    repeated RestaurantFurnitureLimit limits = 1;
+}
+
+message GetFurnitureLimitsRequest {
+    int32 type = 1;
+    int64 start_level = 2;
+    int64 end_level = 3;
+}
+
+message GetHostLearnersReply {
+    repeated HostLearner learners = 1;
+    corepb.Item daily_tuition_earned = 2;
+    corepb.Item daily_tuition_cap = 3;
+}
+
+message GetHostLearnersRequest {
+}
+
+message GetLayoutReply {
+    Layout layout = 1;
+    Expansion expansion = 2;
+}
+
+message GetLayoutRequest {
+    int64 layout_id = 1;
+}
+
+message GetLayoutSetReply {
+    LayoutSet layout_set = 1;
+    repeated LayoutProduct products = 2;
+    Expansion expansion = 3;
+}
+
+message GetLayoutSetRequest {
+}
+
+message GetRestaurantReply {
+    Restaurant restaurant = 1;
+}
+
+message GetRestaurantRequest {
+}
+
+message GetRestaurantVisitorViewReply {
+    RestaurantVisitorView restaurant = 1;
+}
+
+message GetRestaurantVisitorViewRequest {
+    int64 host_gid = 1;
+    int32 host_type = 2;
+}
+
+message GetStaffCandidatesRequest {
+    int64 ark_sharer_gid = 1;
+    string ark_token = 2;
+}
+
+message GetStaffCandidatesResponse {
+    repeated StaffCandidate candidates = 1;
+}
+
+message GetStudyCandidatesReply {
+    repeated StudyCandidate candidates = 1;
+}
+
+message GetStudyCandidatesRequest {
+    int64 host_gid = 1;
+    int32 host_type = 2;
+}
+
+message GetStudyDispatchesReply {
+    repeated StudyDispatchView records = 1;
+    bool has_red_dot = 2;
+}
+
+message GetStudyDispatchesRequest {
+}
+
+message HireCostPreview {
+    int64 tier_id = 1;
+    int64 wage = 2;
+    int64 hire_sec = 3;
+}
+
+message HireResult {
+    int32 source = 1;
+    int64 gid = 2;
+    int64 code = 3;
+    Staff staff = 4;
+}
+
+message HireStaffRequest {
+    repeated HireTarget targets = 1;
+}
+
+message HireStaffResponse {
+    repeated HireResult results = 1;
+    corepb.Item total_cost = 2;
+}
+
+message HireTarget {
+    int32 source = 1;
+    int64 target_id = 2;
+    int64 tier_id = 3;
+    int32 job = 4;
+    string ark_token = 5;
+    int64 cfg_id = 6;
+}
+
+message HostLearner {
+    Learner learner = 1;
+    corepb.Item payable_tuition = 2;
+}
+
+message Layout {
+    int64 layout_id = 1;
+    string name = 2;
+    bool active = 3;
+    bool has_saved_layout = 4;
+    int64 last_save_at = 5;
+    int64 version = 6;
+    repeated Furniture furnitures = 7;
+    repeated Cover covers = 8;
+}
+
+message LayoutBrief {
+    int64 layout_id = 1;
+    string name = 2;
+    bool active = 3;
+    bool has_saved_layout = 4;
+    int64 last_save_at = 5;
+    int64 version = 6;
+}
+
+message LayoutChange {
+    repeated PlacedFurniture added = 1;
+    repeated PlacedFurniture updated = 2;
+    repeated int64 removed_instance_ids = 3;
+    repeated CoverChange covers = 4;
+}
+
+message LayoutProduct {
+    int64 layout_id = 1;
+    bool unlocked = 2;
+    repeated shoppb.Cond unmet_conds = 3;
+    repeated corepb.Item buy_costs = 4;
+}
+
+message LayoutScorePreview {
+    int64 before_total = 1;
+    int64 after_total = 2;
+    int64 before_build_level = 3;
+    int64 after_build_level = 4;
+    repeated DecorBuff before_buffs = 5;
+    repeated DecorBuff after_buffs = 6;
+}
+
+message LayoutSet {
+    int64 active_layout_id = 1;
+    repeated LayoutBrief briefs = 2;
+}
+
+message Learner {
+    Profile profile = 1;
+    int64 dispatch_id = 2;
+    int64 dish_id = 3;
+    int64 learned_sec = 4;
+    int64 plan_study_sec = 5;
+    int64 protection_end_at = 6;
+    int64 expose_threshold = 7;
+    repeated int64 exposer_gids = 8;
+    bool can_expose = 9;
+    int64 expected_proficiency = 10;
+    int64 pending_proficiency = 11;
+}
+
+message LearnerChange {
+    int32 action = 1;
+    Learner learner = 2;
+    int32 reason = 3;
+}
+
+message LevelStats {
+    int64 level = 1;
+    int64 staff_quota = 2;
+    int64 table_limit = 3;
+    int64 stove_limit = 4;
+    int64 takeout_portions = 5;
+}
+
+message LevelUpdateDetail {
+    LevelStats before = 1;
+    LevelStats after = 2;
+    repeated corepb.Item rewards = 3;
+    repeated DishSlot unlocked_slots = 4;
+    repeated DishSlotCapacityChange capacity_changes = 5;
+    repeated int64 unlocked_dish_ids = 6;
+}
+
+message MarkBuildViewedReply {
+}
+
+message MarkBuildViewedRequest {
+    BuildRedDot viewed = 1;
+}
+
+message MarkRecipeViewedReply {
+    repeated RecipeProgress recipes = 1;
+}
+
+message MarkRecipeViewedRequest {
+    repeated int64 dish_ids = 1;
+}
+
+message MarkResearchPopupViewedReply {
+}
+
+message MarkResearchPopupViewedRequest {
+    int64 dish_id = 1;
+}
+
+message MarkResearchableRedDotReply {
+}
+
+message MarkResearchableRedDotRequest {
+    repeated int64 dish_ids = 1;
+}
+
+message MoochDishReply {
+    repeated MoochedDish dishes = 1;
+    DishSlots dish_slots = 2;
+    int64 coin = 3;
+    repeated corepb.Item lost_items = 4;
+    MoochGuardResult guard_catch = 8;
+    int64 exp = 9;
+    int64 weight_id = 10;
+}
+
+message MoochDishRequest {
+    int64 host_gid = 1;
+}
+
+message MoochGuardResult {
+    bool is_moocher_guard = 1;
+    int64 guard_tier_id = 2;
+}
+
+message MoochStatus {
+    bool enabled = 1;
+    bool can_mooch = 2;
+    int64 next_mooch_at_ms = 3;
+    int32 block_reason = 4;
+    int64 stage_id = 5;
+}
+
+message MoochedDish {
+    int64 dish_id = 1;
+    int64 count = 2;
+}
+
+message OfflineSettlement {
+    int64 offline_seconds = 1;
+    int64 started_at_ms = 2;
+    int64 main_sold_count = 3;
+    int64 side_sold_count = 4;
+    int64 coin = 5;
+    int64 exp = 6;
+}
+
+message Order {
+    int64 order_id = 1;
+    int64 place_id = 2;
+    int64 main_dish_id = 3;
+    int64 side_dish_id = 4;
+    int64 created_at_ms = 5;
+    int64 checkout_at_ms = 6;
+    int64 client_order_id = 7;
+}
+
+message OrderFlowControl {
+    int64 token_window = 1;
+    int64 max_speedup_rate = 2;
+    int64 speedup_threshold = 3;
+}
+
+message PayStudyTuitionReply {
+    corepb.Item cost = 1;
+    StudyGainResult gain_result = 2;
+    int64 abandoned_proficiency = 3;
+}
+
+message PayStudyTuitionRequest {
+    int64 dispatch_id = 1;
+}
+
+message Payslip {
+    int32 reason = 1;
+    int64 end_at = 2;
+    int64 work_sec = 3;
+    int64 employee_base = 4;
+    int64 employee_penalty = 5;
+    int64 employee_income = 6;
+    int64 employer_refund = 7;
+    int64 claimed_at = 8;
+}
+
+message PlaceOrder {
+    int64 place_id = 1;
+    int64 client_order_id = 2;
+}
+
+message PlacedFurniture {
+    int64 instance_id = 1;
+    int64 item_id = 2;
+    Placement placement = 3;
+    Skin skin = 4;
+}
+
+message Placement {
+    int64 zone_id = 1;
+    int64 position_x = 2;
+    int64 position_y = 3;
+    int32 direction = 4;
+}
+
+message PreviewDismissStaffRequest {
+    int64 employment_id = 1;
+}
+
+message PreviewDismissStaffResponse {
+    int64 employment_id = 1;
+    corepb.Item refund = 2;
+    int64 penalty_bp = 3;
+}
+
+message PreviewEvictLearnerReply {
+    corepb.Item tuition = 1;
+    corepb.Item daily_tuition_remaining = 2;
+    string preview_token = 3;
+    int64 protection_remain_sec = 4;
+}
+
+message PreviewEvictLearnerRequest {
+    int64 learner_gid = 1;
+    int64 dispatch_id = 2;
+}
+
+message PreviewResignEmploymentRequest {
+    int64 employment_id = 1;
+}
+
+message PreviewResignEmploymentResponse {
+    int64 employment_id = 1;
+    int64 lost_wage = 2;
+}
+
+message PreviewSaveLayoutReply {
+    LayoutChange change = 1;
+    repeated corepb.Item costs = 2;
+    LayoutScorePreview score_preview = 6;
+}
+
+message PreviewSaveLayoutRequest {
+    int64 layout_id = 1;
+    LayoutChange change = 2;
+}
+
+message ProcessOrdersReply {
+    repeated Order accepted_orders = 1;
+    repeated RejectedOrder rejected_orders = 2;
+    repeated CheckoutReceipt receipts = 3;
+    repeated RejectedCheckout rejected_checkouts = 4;
+    DishSlots dish_slots = 5;
+    OrderFlowControl flow_control = 6;
+}
+
+message ProcessOrdersRequest {
+    repeated PlaceOrder orders = 1;
+    repeated int64 checkout_order_ids = 2;
+    int64 timestamp = 3;
+}
+
+message Profile {
+    int64 gid = 1;
+    string name = 2;
+    string avatar_url = 3;
+    int64 avatar_id = 4;
+    int32 source = 5;
+    int64 character_id = 6;
+}
+
+message RecallStudyReply {
+    int32 end_reason = 1;
+    int64 learned_sec = 2;
+    StudyGainResult gain_result = 3;
+}
+
+message RecallStudyRequest {
+    int64 dispatch_id = 1;
+}
+
+message RecipeProgress {
+    int64 dish_id = 1;
+    int32 recipe_state = 2;
+    bool has_red_dot = 3;
+    int32 learn_source = 4;
+    int64 proficiency = 5;
+    RecipeResearchProgress research_progress = 6;
+    RecipeTrialProgress trial_progress = 7;
+    bool researchable_red_dot_viewed = 8;
+}
+
+message RecipeProgressChange {
+    RecipeProgress from = 1;
+    RecipeProgress to = 2;
+}
+
+message RecipeProgressOverview {
+    int64 cuisine_id = 1;
+    uint32 cuisine_changes_used = 2;
+    map<int64, RecipeProgress> recipes = 3;
+    RecipeSettings settings = 4;
+}
+
+message RecipeRedDotNotify {
+    repeated int64 dish_ids = 1;
+}
+
+message RecipeResearchCompletedNotify {
+    repeated int64 dish_ids = 1;
+}
+
+message RecipeResearchProgress {
+    int64 start_at_ms = 1;
+    int64 duration_ms = 2;
+    int64 end_at_ms = 3;
+    bool popup_unshown = 4;
+}
+
+message RecipeSettings {
+    int64 restock_threshold_permyriad = 1;
+    int64 low_stock_threshold_permyriad = 2;
+}
+
+message RecipeTrialProgress {
+    int64 fail_count = 1;
+    bool can_reveal = 2;
+    repeated int64 ingredient_ids = 3;
+}
+
+message RecycleDishReply {
+    DishSlot slot = 1;
+    repeated corepb.Item refund = 2;
+}
+
+message RecycleDishRequest {
+    int64 slot_id = 1;
+    int64 dish_id = 2;
+    int64 count = 3;
+}
+
+message RejectedCheckout {
+    int64 order_id = 1;
+    int32 reason = 2;
+    int64 retry_after_ms = 3;
+}
+
+message RejectedOrder {
+    int64 place_id = 1;
+    int32 reason = 2;
+    int64 client_order_id = 3;
+}
+
+message RenameLayoutReply {
+    Layout layout = 1;
+}
+
+message RenameLayoutRequest {
+    int64 layout_id = 1;
+    string name = 2;
+}
+
+message RenameRestaurantReply {
+    RestaurantProfile profile = 1;
+}
+
+message RenameRestaurantRequest {
+    string name = 1;
+}
+
+message ReplaceDishReply {
+    DishSlot slot = 1;
+}
+
+message ReplaceDishRequest {
+    int64 slot_id = 1;
+    int64 dish_id = 2;
+}
+
+message ResearchRecipeReply {
+    RecipeProgress recipe = 1;
+    repeated corepb.Item costs = 2;
+}
+
+message ResearchRecipeRequest {
+    int64 dish_id = 1;
+}
+
+message ResignEmploymentRequest {
+    int64 employment_id = 1;
+}
+
+message ResignEmploymentResponse {
+    corepb.Item wage = 1;
+}
+
+message Restaurant {
+    RestaurantProfile profile = 1;
+    int32 status = 2;
+    repeated Staff staffs = 3;
+    DishSlots dish_slots = 4;
+    repeated Order open_orders = 5;
+    Layout layout = 6;
+    Expansion expansion = 7;
+    DecorScore score = 8;
+    OfflineSettlement offline_settlement = 9;
+    BusinessForecast business_forecast = 10;
+    repeated Learner learners = 11;
+    SocialView social = 12;
+}
+
+message RestaurantBrief {
+    string name = 1;
+    int64 level = 2;
+    int64 exp = 3;
+    int64 created_at = 4;
+    int64 cuisine_id = 5;
+    int64 character_id = 6;
+    int64 build_level = 7;
+    int64 build_score = 8;
+    int64 coin = 9;
+}
+
+message RestaurantFurnitureLimit {
+    int64 level = 1;
+    repeated FurnitureLimit limit = 2;
+}
+
+message RestaurantItemUseResult {
+    repeated Trash trashes = 1;
+    int64 remaining_throw_times = 2;
+    repeated SocialItem social_items = 3;
+    int64 remaining_capacity = 4;
+}
+
+message RestaurantLearnerNotify {
+    int64 host_gid = 1;
+    repeated LearnerChange changes = 2;
+}
+
+message RestaurantLevelUpNotify {
+    int64 host_gid = 1;
+    Restaurant restaurant = 2;
+    LevelUpdateDetail details = 3;
+}
+
+message RestaurantMoochStatusNotify {
+    int64 host_gid = 1;
+    MoochStatus mooch_status = 2;
+    DishSlots dish_slots = 3;
+}
+
+message RestaurantProfile {
+    string name = 1;
+    int64 level = 2;
+    int64 exp = 3;
+    int64 created_at = 4;
+    int64 character_id = 5;
+    RestaurantRenameInfo rename_info = 6;
+}
+
+message RestaurantRenameInfo {
+    int64 renamed_at = 1;
+    int64 rename_daily_count = 2;
+    int64 rename_daily_limit = 3;
+    int64 rename_times = 4;
+    repeated corepb.Item next_rename_cost = 5;
+}
+
+message RestaurantStaffMemberNotify {
+    repeated StaffMemberChange changes = 1;
+    int64 host_gid = 2;
+}
+
+message RestaurantStaffRefreshNotify {
+}
+
+message RestaurantTrashNotify {
+    int64 host_gid = 1;
+    repeated Trash trashes = 2;
+}
+
+message RestaurantVisitorView {
+    RestaurantBrief brief = 1;
+    repeated Staff staffs = 2;
+    Layout layout = 3;
+    Expansion expansion = 4;
+    repeated Learner learners = 5;
+    DishSlots dish_slots = 6;
+    BusinessForecast business_forecast = 7;
+    DecorScoreBrief score = 8;
+    SocialView social = 9;
+}
+
+message RestockDishReply {
+    repeated DishSlot slots = 1;
+    repeated corepb.Item costs = 2;
+}
+
+message RstEmpty {}
+
+message RestockDishRequest {
+    RestockDishSlot slot = 1;
+    RstEmpty all = 2;
+}
+
+message RestockDishSlot {
+    int64 slot_id = 1;
+    int64 dish_id = 2;
+    int64 count = 3;
+}
+
+message RevealRecipeReply {
+    repeated int64 ingredient_ids = 1;
+    repeated corepb.Item costs = 2;
+}
+
+message RevealRecipeRequest {
+    int64 dish_id = 1;
+}
+
+message SaveLayoutReply {
+    Layout layout = 1;
+    repeated corepb.Item costs = 2;
+}
+
+message SaveLayoutRequest {
+    int64 layout_id = 1;
+    LayoutChange change = 2;
+    string name = 3;
+}
+
+message SelectCuisineReply {
+    int64 cuisine_id = 1;
+    repeated corepb.Item costs = 2;
+    repeated RecipeProgressChange changes = 3;
+}
+
+message SelectCuisineRequest {
+    int64 cuisine_id = 1;
+}
+
+message SetRestaurantCharacterReply {
+    int64 character_id = 1;
+}
+
+message SetRestaurantCharacterRequest {
+    int64 character_id = 1;
+}
+
+message Skin {
+    int64 skin_id = 1;
+}
+
+message SocialFriendBrief {
+    bool can_mooch = 1;
+    bool can_clean_trash = 2;
+}
+
+message SocialItem {
+    int64 instance_id = 1;
+    int64 item_id = 2;
+    int64 placer_gid = 3;
+    int64 expires_at = 4;
+    int64 use_config_id = 5;
+    int64 x = 6;
+    int64 y = 7;
+    string placer_avatar_url = 8;
+}
+
+message SocialItemsNotify {
+    int64 host_gid = 1;
+    repeated SocialItem social_items = 2;
+}
+
+message SocialView {
+    MoochStatus mooch_status = 1;
+    repeated Trash trashes = 2;
+    repeated SocialItem social_items = 3;
+    bool can_clean_trash = 4;
+}
+
+message SpeedUpRecipeResearchReply {
+    RecipeProgress recipe = 1;
+    repeated corepb.Item costs = 2;
+}
+
+message SpeedUpRecipeResearchRequest {
+    int64 dish_id = 1;
+    int64 count = 2;
+}
+
+message Staff {
+    int64 staff_id = 1;
+    Profile profile = 2;
+    int32 job = 3;
+    repeated Buff buffs = 4;
+    int64 end_at = 5;
+    bool can_change_job = 6;
+    int64 cfg_id = 7;
+    repeated TrustCheck trust_checks = 8;
+    int64 employment_id = 9;
+}
+
+message StaffCandidate {
+    Profile target = 1;
+    RestaurantBrief shop = 2;
+    repeated Buff buffs = 3;
+    int32 state = 4;
+    int64 end_at = 5;
+    RestaurantBrief employer_shop = 6;
+    repeated HireCostPreview hire_costs = 7;
+    int32 working_job = 8;
+    int64 cfg_id = 9;
+}
+
+message StaffMemberChange {
+    int32 action = 1;
+    Staff staff = 2;
+    int32 reason = 3;
+}
+
+message StaffQuota {
+    int32 job = 1;
+    int64 count = 2;
+    int64 max = 3;
+}
+
+message StudyCandidate {
+    int64 dish_id = 1;
+    int64 total_proficiency = 2;
+    int64 proficiency_cap = 3;
+    StudyPreview preview = 4;
+    bool is_my_cuisine = 5;
+    corepb.Item saved_cost = 6;
+}
+
+message StudyDispatchView {
+    int64 dispatch_id = 1;
+    int32 state = 2;
+    int64 host_gid = 3;
+    int64 dish_id = 4;
+    int64 start_at = 5;
+    int64 learned_sec = 6;
+    int64 plan_study_sec = 7;
+    int64 protection_end_at = 8;
+    int64 expected_proficiency = 9;
+    int64 pending_proficiency = 10;
+    int64 gained_proficiency = 11;
+    int64 recall_ready_at = 12;
+    corepb.Item tuition = 13;
+    int32 end_reason = 14;
+    int32 host_type = 15;
+}
+
+message StudyEvictedNotify {
+    int64 dispatch_id = 1;
+    int64 host_gid = 2;
+    int64 learned_sec = 3;
+    int64 pending_proficiency = 4;
+    corepb.Item tuition = 5;
+    int32 end_reason = 6;
+    int32 host_type = 7;
+}
+
+message StudyFriendBrief {
+    int32 reception_free = 1;
+    bool can_study = 2;
+}
+
+message StudyGainResult {
+    int64 gained_proficiency = 1;
+    int64 total_proficiency = 2;
+    bool proficiency_full = 3;
+}
+
+message StudyPreview {
+    int64 plan_study_sec = 1;
+    int64 expected_proficiency = 2;
+    corepb.Item max_tuition = 3;
+}
+
+message SwitchLayoutReply {
+    Layout layout = 1;
+}
+
+message SwitchLayoutRequest {
+    int64 layout_id = 1;
+}
+
+message Trash {
+    int64 trash_id = 1;
+    int64 placer_gid = 2;
+    corepb.Item item = 3;
+    int64 appearance_id = 4;
+}
+
+message TrashCleanResult {
+    repeated corepb.Item rewards = 1;
+}
+
+message TrashSpecialItem {
+    int64 id = 1;
+    string name = 2;
+    string icon_res = 3;
+    corepb.Item special_reward = 4;
+}
+
+message TrialRecipeReply {
+    bool matched = 1;
+    repeated TrialRecipeSlotMatch slots = 2;
+    repeated corepb.Item research_cost = 3;
+    RecipeTrialProgress trial_progress = 4;
+}
+
+message TrialRecipeRequest {
+    int64 dish_id = 1;
+    repeated int64 ingredient_ids = 2;
+}
+
+message TrialRecipeSlotMatch {
+    int64 ingredient_id = 1;
+    bool match = 2;
+}
+
+message TrustCheck {
+    int64 check_id = 1;
+    int64 started_at = 2;
+    int64 deadline_at = 3;
+    int32 sender_option = 4;
+    int32 receiver_option = 5;
+    bool by_timeout = 6;
+    int32 next_action = 7;
+    bool has_unread_result = 8;
+    TrustCheckResult result = 9;
+    repeated TrustCheckOutcome outcomes = 10;
+    corepb.Item cost_item = 11;
+}
+
+message TrustCheckDecideReply {
+    TrustCheck trust_check = 1;
+}
+
+message TrustCheckDecideRequest {
+    int64 employment_id = 1;
+    int64 check_id = 2;
+    int32 option = 3;
+}
+
+message TrustCheckMarkViewedReply {
+}
+
+message TrustCheckMarkViewedRequest {
+    int64 employment_id = 1;
+    int64 check_id = 2;
+}
+
+message TrustCheckOutcome {
+    int32 sender_option = 1;
+    int32 receiver_option = 2;
+    TrustCheckResult result = 3;
+}
+
+message TrustCheckResult {
+    int64 sender_win = 1;
+    int64 sender_lose = 2;
+    int64 receiver_win = 3;
+    int64 receiver_lose = 4;
+}
+
+message TrustCheckStartReply {
+    TrustCheck trust_check = 1;
+}
+
+message TrustCheckStartRequest {
+    int64 employment_id = 1;
+    int32 option = 2;
+}
+
+message UpgradeFurnitureReply {
+    Furniture furniture = 1;
+    corepb.Item cost = 2;
+    DecorScoreChange score_change = 3;
+}
+
+message UpgradeFurnitureRequest {
+    int64 instance_id = 1;
+}

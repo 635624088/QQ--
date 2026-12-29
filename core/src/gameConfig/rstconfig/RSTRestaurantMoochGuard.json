@@ -1,0 +1,24 @@
+[
+  {
+    "grade": 1,
+    "prefab_path": {
+      "prefab": "RSTMoochResultSubView2",
+      "display": "Bubble"
+    },
+    "moocher_prefab_path": {
+      "prefab": "RSTMoochResultSubView3",
+      "display": "Panel"
+    }
+  },
+  {
+    "grade": 2,
+    "prefab_path": {
+      "prefab": "RSTMoochResultSubView1",
+      "display": "Panel"
+    },
+    "moocher_prefab_path": {
+      "prefab": "RSTMoochResultSubView3",
+      "display": "Panel"
+    }
+  }
+]

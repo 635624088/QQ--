@@ -1,0 +1,22 @@
+[
+  {
+    "key": "TRUST_CHECK_WINDOW_SEC",
+    "desc": "TrustCheck 决策窗口期（秒）：从发起到必须决策的时长"
+  },
+  {
+    "key": "TRUST_CHECK_MIN_REMAIN_SEC",
+    "desc": "发起 TrustCheck 所需的最小班次剩余秒数，必须>=窗口期"
+  },
+  {
+    "key": "MOOCH_DAILY_COUNT",
+    "desc": "每访客每日蹭饭次数防刷上限；<=0 不限"
+  },
+  {
+    "key": "MOOCH_DAILY_DIFFERENT_HOST",
+    "desc": "每访客每日蹭饭不同店主数防刷上限；<=0 不限。"
+  },
+  {
+    "key": "MOOCHER_GUARD_CATCH_RATE",
+    "desc": "监守自盗档专用抓捕概率(万分比)"
+  }
+]

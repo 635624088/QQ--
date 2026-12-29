@@ -1,6 +1,6 @@
 export {};
 
-type ActivityDetailTarget = 'travel' | 'constellation' | 'shop' | 'solar' | 'qixi' | 'qingmei' | 'charity' | 'weather' | 'pet' | 'wish' | 'happy' | 'milk' | 'muge';
+type ActivityDetailTarget = 'travel' | 'constellation' | 'shop' | 'solar' | 'qixi' | 'qingmei' | 'charity' | 'weather' | 'pet' | 'wish' | 'happy' | 'milk' | 'muge' | 'muge2' | 'snowShop' | 'snowShare' | 'sichuanPass' | 'boomPass' | 'reunion' | 'newcomer' | 'opening';
 
 interface ActivityGameplayContext {
     season?: any;
@@ -28,6 +28,7 @@ interface ActivityGameplayBinding {
 
 const GAMEPLAY_ADAPTERS: readonly ActivityGameplayAdapter[] = [
     { gameplayKey: 'muge', detailTarget: 'muge', priority: 1, activityIds: () => ['2026111700', '2026111702', '2026111703', '2026111704', '2026111705'] },
+    { gameplayKey: 'muge', detailTarget: 'muge2', priority: 1, activityIds: () => ['2026122600', '2026122601'] },
     { gameplayKey: 'wish', detailTarget: 'wish', priority: 1, activityIds: () => ['2026092400', '2026092401'] },
     { gameplayKey: 'happy', detailTarget: 'happy', priority: 2, activityIds: () => ['2026092500', '2026092501', '2026110104'] },
     { gameplayKey: 'milk', detailTarget: 'milk', priority: 1, activityIds: () => ['2026110100', '2026110101', '2026110102', '2026110103'] },
@@ -126,6 +127,51 @@ const GAMEPLAY_ADAPTERS: readonly ActivityGameplayAdapter[] = [
             context.weather?.taskActivityId,
             context.weather?.researchActivityId,
         ],
+    },
+    {
+        gameplayKey: 'winter',
+        detailTarget: 'snowShop',
+        priority: 90,
+        activityIds: () => ['2026122200', '2026122201', '2026122202', '2026122205'],
+    },
+    {
+        gameplayKey: 'winter',
+        detailTarget: 'snowShare',
+        priority: 90,
+        activityIds: () => ['2026122204'],
+    },
+    {
+        gameplayKey: 'winter',
+        detailTarget: 'sichuanPass',
+        priority: 90,
+        activityIds: () => ['2026122500', '2026122501'],
+    },
+    {
+        gameplayKey: 'winter',
+        detailTarget: 'boomPass',
+        priority: 90,
+        activityIds: () => ['2026123000', '2026123001'],
+    },
+    {
+        // 餐厅相聚（2026122900）：只读展示奖励档位
+        gameplayKey: 'newact',
+        detailTarget: 'reunion',
+        priority: 100,
+        activityIds: () => ['2026122900', '2026122901'],
+    },
+    {
+        // 新手红包（2026123100）：只读展示成就/阶梯档位
+        gameplayKey: 'newact',
+        detailTarget: 'newcomer',
+        priority: 100,
+        activityIds: () => ['2026123100', '2026123101'],
+    },
+    {
+        // 开业大吉（2026122800）：只读展示成就/阶梯档位
+        gameplayKey: 'newact',
+        detailTarget: 'opening',
+        priority: 100,
+        activityIds: () => ['2026122800', '2026122801'],
     },
 ];
 

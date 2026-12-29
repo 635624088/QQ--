@@ -1,0 +1,66 @@
+[
+  {
+    "cuisine_id": 1,
+    "name": "川菜",
+    "initial_recipe_id": 1901001,
+    "signature_recipe_ids": "1901015;1901027;1901030",
+    "description": "麻辣鲜香，川渝风味十足，从回锅肉到水煮鱼，每一口都够味！",
+    "recommend_names": "椒香小馆;巴蜀饭铺;蜀味灶房;川味食堂"
+  },
+  {
+    "cuisine_id": 2,
+    "name": "鲁菜",
+    "initial_recipe_id": 1902001,
+    "signature_recipe_ids": "1902020;1902037;1902046",
+    "description": "咸鲜醇厚，菜品大气，葱烧海参、九转大肠都是经典招牌。",
+    "recommend_names": "齐鲁小馆;葱香饭铺;鲁味食堂;泉畔食坊"
+  },
+  {
+    "cuisine_id": 3,
+    "name": "粤菜",
+    "initial_recipe_id": 1903001,
+    "signature_recipe_ids": "1903011;1903023;1903040",
+    "description": "清鲜爽口，食材丰富，烧腊、蒸鲜、煲汤样样都有好滋味。",
+    "recommend_names": "粤味小馆;岭南食坊;鲜汤小馆;粤鲜茶楼"
+  },
+  {
+    "cuisine_id": 4,
+    "name": "湘菜",
+    "initial_recipe_id": 1904001,
+    "signature_recipe_ids": "1904001;1904002;1904003",
+    "description": "酸辣过瘾，香气扑鼻，小炒肉、剁椒鱼头让人越吃越上头。",
+    "recommend_names": "湘味小馆;鲜椒饭铺;湘里人家;酸香食坊"
+  },
+  {
+    "cuisine_id": 5,
+    "name": "闽菜",
+    "initial_recipe_id": 1905001,
+    "signature_recipe_ids": "1905001;1905002;1905003",
+    "description": "鲜香清甜，山珍海味齐聚，佛跳墙更是宴席上的招牌好菜。",
+    "recommend_names": "闽味小馆;榕城食坊;海味灶房;八鲜茶楼"
+  },
+  {
+    "cuisine_id": 6,
+    "name": "苏菜",
+    "initial_recipe_id": 1906001,
+    "signature_recipe_ids": "1906001;1906002;1906003",
+    "description": "甜鲜适口，精致细腻，松鼠鳜鱼、狮子头都是江南名菜。",
+    "recommend_names": "淮扬小馆;金陵食坊;水乡灶房;苏味茶楼"
+  },
+  {
+    "cuisine_id": 7,
+    "name": "浙菜",
+    "initial_recipe_id": 1907001,
+    "signature_recipe_ids": "1907001;1907002;1907003",
+    "description": "清鲜爽嫩，时令风味十足，西湖醋鱼、龙井虾仁别有一番滋味。",
+    "recommend_names": "江南小馆;西湖食坊;越味灶房;清鲜茶楼"
+  },
+  {
+    "cuisine_id": 8,
+    "name": "徽菜",
+    "initial_recipe_id": 1908001,
+    "signature_recipe_ids": "1908001;1908002;1908003",
+    "description": "咸鲜浓香，山野风味十足，臭鳜鱼、毛豆腐都是特色招牌。",
+    "recommend_names": "徽味小馆;黄山食坊;山珍灶房;徽州饭铺"
+  }
+]

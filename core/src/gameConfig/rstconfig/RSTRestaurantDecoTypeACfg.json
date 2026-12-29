@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "name": "全部",
+    "furniture_types": "1;2;3;7;9;10;8",
+    "sort_order": 1
+  },
+  {
+    "id": 2,
+    "name": "基础设施",
+    "furniture_types": "1;2;11",
+    "sort_order": 2
+  },
+  {
+    "id": 3,
+    "name": "摆件",
+    "furniture_types": "9",
+    "sort_order": 3
+  },
+  {
+    "id": 4,
+    "name": "墙饰",
+    "furniture_types": "10",
+    "sort_order": 4
+  },
+  {
+    "id": 5,
+    "name": "地毯",
+    "furniture_types": "8",
+    "sort_order": 5
+  }
+]

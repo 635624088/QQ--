@@ -1,0 +1,1214 @@
+[
+  {
+    "id": 1,
+    "item_id": 301101,
+    "scene": "好友地块",
+    "effect": "作物使坏",
+    "type": "使坏",
+    "can_bot_use": null,
+    "effect_param1": 1,
+    "effect_param2": null,
+    "item_use_limit": 1,
+    "visitor_count_id": {
+      "key": 1,
+      "value": 100
+    },
+    "host_count_id": {
+      "key": 1,
+      "value": 200
+    },
+    "cond": "禁止阶段:6;禁止阶段:7",
+    "limit_tip": null,
+    "order": 4,
+    "auto_clear": true,
+    "add_audioId": 3006,
+    "erase_audioId": 3005,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 3016,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 3025,
+    "offset": {
+      "x": 15,
+      "y": 20
+    },
+    "offset_mutil": {
+      "x": 175,
+      "y": 45
+    },
+    "effect_res_type": 2,
+    "effect_res_path": "effect/prefab/planting/effect_golden_worm_low"
+  },
+  {
+    "id": 2,
+    "item_id": 301102,
+    "scene": "好友地块",
+    "effect": "作物使坏",
+    "type": "使坏",
+    "can_bot_use": null,
+    "effect_param1": 1,
+    "effect_param2": null,
+    "item_use_limit": 1,
+    "visitor_count_id": {
+      "key": 2,
+      "value": 100
+    },
+    "host_count_id": {
+      "key": 2,
+      "value": 200
+    },
+    "cond": "禁止阶段:6;禁止阶段:7",
+    "limit_tip": null,
+    "order": 3,
+    "auto_clear": true,
+    "add_audioId": 0,
+    "erase_audioId": 3005,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 3016,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 3025,
+    "offset": {
+      "x": 0,
+      "y": 30
+    },
+    "offset_mutil": {
+      "x": 0,
+      "y": 20
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/planting/effect_football_low"
+  },
+  {
+    "id": 3,
+    "item_id": 5001,
+    "scene": "好友农场",
+    "effect": "无",
+    "type": null,
+    "can_bot_use": null,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": null,
+    "visitor_count_id": null,
+    "host_count_id": null,
+    "cond": null,
+    "limit_tip": null,
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "offset_mutil": {
+      "x": 0,
+      "y": 0
+    },
+    "effect_res_type": 2,
+    "effect_res_path": "spine/v2/item/weather_bottle/bottle_collect"
+  },
+  {
+    "id": 4,
+    "item_id": 5002,
+    "scene": "自用无目标",
+    "effect": "改变天气",
+    "type": null,
+    "can_bot_use": null,
+    "effect_param1": 1,
+    "effect_param2": "7200",
+    "item_use_limit": null,
+    "visitor_count_id": {
+      "key": 4,
+      "value": 50
+    },
+    "host_count_id": {
+      "key": 4,
+      "value": 50
+    },
+    "cond": "所处天气:0",
+    "limit_tip": null,
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "offset_mutil": {
+      "x": 0,
+      "y": 0
+    },
+    "effect_res_type": 2,
+    "effect_res_path": "spine/v2/item/weather_bottle/bottle_summon_leiyu"
+  },
+  {
+    "id": 5,
+    "item_id": 5003,
+    "scene": "自用选作物",
+    "effect": "作物变异",
+    "type": null,
+    "can_bot_use": null,
+    "effect_param1": 12,
+    "effect_param2": "10000",
+    "item_use_limit": 1,
+    "visitor_count_id": {
+      "key": 5,
+      "value": 10
+    },
+    "host_count_id": {
+      "key": 5,
+      "value": 10
+    },
+    "cond": "稀有度排除:4;稀有度排除:5;排除变异:12;禁止阶段:1;禁止阶段:6;禁止阶段:7",
+    "limit_tip": null,
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 0,
+      "y": 120
+    },
+    "offset_mutil": {
+      "x": 90,
+      "y": 120
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item/weather_bottle/effect_light_potion"
+  },
+  {
+    "id": 6,
+    "item_id": 5004,
+    "scene": "好友地块",
+    "effect": "天气产物",
+    "type": "使坏",
+    "can_bot_use": null,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": 1,
+    "visitor_count_id": {
+      "key": 6,
+      "value": 10
+    },
+    "host_count_id": {
+      "key": 6,
+      "value": 10
+    },
+    "cond": "稀有度排除:4;稀有度排除:5;禁止阶段:1;禁止阶段:6;禁止阶段:7",
+    "limit_tip": null,
+    "order": 1,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 0,
+      "y": 120
+    },
+    "offset_mutil": {
+      "x": 90,
+      "y": 120
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item/weather_bottle/effect_light_attract"
+  },
+  {
+    "id": 7,
+    "item_id": 5005,
+    "scene": "好友农场",
+    "effect": "农场使坏",
+    "type": "使坏",
+    "can_bot_use": null,
+    "effect_param1": 1,
+    "effect_param2": null,
+    "item_use_limit": 1,
+    "visitor_count_id": {
+      "key": 7,
+      "value": 100
+    },
+    "host_count_id": {
+      "key": 7,
+      "value": 99999
+    },
+    "cond": "同时存在上限:1",
+    "limit_tip": "场景已存在使坏青蛙",
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 432,
+      "y": -224
+    },
+    "offset_mutil": {
+      "x": 432,
+      "y": -224
+    },
+    "effect_res_type": 2,
+    "effect_res_path": "spine/v2/item/weather_bottle/bottle_frog"
+  },
+  {
+    "id": 8,
+    "item_id": 5006,
+    "scene": "好友地块",
+    "effect": "作物使坏",
+    "type": "使坏",
+    "can_bot_use": null,
+    "effect_param1": 1,
+    "effect_param2": null,
+    "item_use_limit": 1,
+    "visitor_count_id": {
+      "key": 8,
+      "value": 100
+    },
+    "host_count_id": {
+      "key": 8,
+      "value": 99999
+    },
+    "cond": "禁止阶段:6;禁止阶段:7",
+    "limit_tip": null,
+    "order": 2,
+    "auto_clear": true,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 0,
+      "y": 200
+    },
+    "offset_mutil": {
+      "x": 90,
+      "y": 200
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item/weather_bottle/effect_darkclouds"
+  },
+  {
+    "id": 9,
+    "item_id": 301103,
+    "scene": "好友地块",
+    "effect": "作物变异",
+    "type": "使坏",
+    "can_bot_use": null,
+    "effect_param1": 13,
+    "effect_param2": "10000",
+    "item_use_limit": null,
+    "visitor_count_id": {
+      "key": 9,
+      "value": 15
+    },
+    "host_count_id": {
+      "key": 9,
+      "value": 15
+    },
+    "cond": "禁止阶段:6;禁止阶段:7",
+    "limit_tip": null,
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 3005,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 3016,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 15,
+      "y": 20
+    },
+    "offset_mutil": {
+      "x": 100,
+      "y": 45
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/qixi/effect_yumao_bottle"
+  },
+  {
+    "id": 10,
+    "item_id": 301103,
+    "scene": "自用选作物",
+    "effect": "作物变异",
+    "type": "使坏",
+    "can_bot_use": null,
+    "effect_param1": 13,
+    "effect_param2": "10000",
+    "item_use_limit": null,
+    "visitor_count_id": {
+      "key": 10,
+      "value": 15
+    },
+    "host_count_id": {
+      "key": 10,
+      "value": 15
+    },
+    "cond": "禁止阶段:6;禁止阶段:7",
+    "limit_tip": null,
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 3005,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 3016,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 15,
+      "y": 20
+    },
+    "offset_mutil": {
+      "x": 100,
+      "y": 45
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/qixi/effect_yumao_bottle"
+  },
+  {
+    "id": 11,
+    "item_id": 6001,
+    "scene": "好友农场",
+    "effect": "放置烟花",
+    "type": null,
+    "can_bot_use": 1,
+    "effect_param1": 5,
+    "effect_param2": "5006:100003:1",
+    "item_use_limit": 1,
+    "visitor_count_id": {
+      "key": 11,
+      "value": 10
+    },
+    "host_count_id": {
+      "key": 12,
+      "value": 100
+    },
+    "cond": "同时存在上限:1",
+    "limit_tip": "烟花燃放已达上限",
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": null,
+    "erase_audioId": null,
+    "touch_addNode_audioId": null,
+    "touch_eraseNode_audioId": null,
+    "endDrag_addNode_audioId": null,
+    "endDrag_eraseNode_audioId": null,
+    "offset": {
+      "x": 387,
+      "y": -263
+    },
+    "offset_mutil": {
+      "x": 387,
+      "y": -263
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item/firework/zhongqiu/effect_firework_zhongqiu1"
+  },
+  {
+    "id": 12,
+    "item_id": 6001,
+    "scene": "自用无目标",
+    "effect": "放置烟花",
+    "type": null,
+    "can_bot_use": 1,
+    "effect_param1": 5,
+    "effect_param2": "5006:100003:1",
+    "item_use_limit": 1,
+    "visitor_count_id": {
+      "key": 11,
+      "value": 10
+    },
+    "host_count_id": {
+      "key": 12,
+      "value": 100
+    },
+    "cond": "同时存在上限:1",
+    "limit_tip": "烟花燃放已达上限",
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": null,
+    "erase_audioId": null,
+    "touch_addNode_audioId": null,
+    "touch_eraseNode_audioId": null,
+    "endDrag_addNode_audioId": null,
+    "endDrag_eraseNode_audioId": null,
+    "offset": {
+      "x": 387,
+      "y": -263
+    },
+    "offset_mutil": {
+      "x": 387,
+      "y": -263
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item/firework/zhongqiu/effect_firework_zhongqiu1"
+  },
+  {
+    "id": 13,
+    "item_id": 6002,
+    "scene": "好友农场",
+    "effect": "放置烟花",
+    "type": null,
+    "can_bot_use": 1,
+    "effect_param1": 5,
+    "effect_param2": "5006:100003:1",
+    "item_use_limit": 1,
+    "visitor_count_id": {
+      "key": 11,
+      "value": 10
+    },
+    "host_count_id": {
+      "key": 12,
+      "value": 100
+    },
+    "cond": "同时存在上限:1",
+    "limit_tip": "烟花燃放已达上限",
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": null,
+    "erase_audioId": null,
+    "touch_addNode_audioId": null,
+    "touch_eraseNode_audioId": null,
+    "endDrag_addNode_audioId": null,
+    "endDrag_eraseNode_audioId": null,
+    "offset": {
+      "x": 387,
+      "y": -263
+    },
+    "offset_mutil": {
+      "x": 387,
+      "y": -263
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item/firework/zhongqiu/effect_firework_zhongqiu2"
+  },
+  {
+    "id": 14,
+    "item_id": 6002,
+    "scene": "自用无目标",
+    "effect": "放置烟花",
+    "type": null,
+    "can_bot_use": 1,
+    "effect_param1": 5,
+    "effect_param2": "5006:100003:1",
+    "item_use_limit": 1,
+    "visitor_count_id": {
+      "key": 11,
+      "value": 10
+    },
+    "host_count_id": {
+      "key": 12,
+      "value": 100
+    },
+    "cond": "同时存在上限:1",
+    "limit_tip": "烟花燃放已达上限",
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": null,
+    "erase_audioId": null,
+    "touch_addNode_audioId": null,
+    "touch_eraseNode_audioId": null,
+    "endDrag_addNode_audioId": null,
+    "endDrag_eraseNode_audioId": null,
+    "offset": {
+      "x": 387,
+      "y": -263
+    },
+    "offset_mutil": {
+      "x": 387,
+      "y": -263
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item/firework/zhongqiu/effect_firework_zhongqiu2"
+  },
+  {
+    "id": 15,
+    "item_id": 5011,
+    "scene": "自用选作物",
+    "effect": "藏品催化剂",
+    "type": null,
+    "can_bot_use": null,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": null,
+    "visitor_count_id": {
+      "key": 13,
+      "value": 99
+    },
+    "host_count_id": {
+      "key": 13,
+      "value": 99
+    },
+    "cond": "禁止阶段:6;禁止阶段:7;稀有度排除:2;稀有度排除:3;稀有度排除:4;稀有度排除:5;",
+    "limit_tip": null,
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 15,
+      "y": 20
+    },
+    "offset_mutil": {
+      "x": 100,
+      "y": 45
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item/liquid_bottle/catalys/effect_catalyst_green"
+  },
+  {
+    "id": 16,
+    "item_id": 5012,
+    "scene": "自用选作物",
+    "effect": "藏品催化剂",
+    "type": null,
+    "can_bot_use": null,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": null,
+    "visitor_count_id": {
+      "key": 14,
+      "value": 99
+    },
+    "host_count_id": {
+      "key": 14,
+      "value": 99
+    },
+    "cond": "禁止阶段:6;禁止阶段:7;稀有度排除:1;稀有度排除:3;稀有度排除:4;稀有度排除:5;",
+    "limit_tip": null,
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 15,
+      "y": 20
+    },
+    "offset_mutil": {
+      "x": 100,
+      "y": 45
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item/liquid_bottle/catalys/effect_catalyst_blue"
+  },
+  {
+    "id": 17,
+    "item_id": 5013,
+    "scene": "自用选作物",
+    "effect": "藏品催化剂",
+    "type": null,
+    "can_bot_use": null,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": null,
+    "visitor_count_id": {
+      "key": 15,
+      "value": 99
+    },
+    "host_count_id": {
+      "key": 15,
+      "value": 99
+    },
+    "cond": "禁止阶段:6;禁止阶段:7;稀有度排除:1;稀有度排除:2;稀有度排除:4;稀有度排除:5;",
+    "limit_tip": null,
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 15,
+      "y": 20
+    },
+    "offset_mutil": {
+      "x": 100,
+      "y": 45
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item/liquid_bottle/catalys/effect_catalyst_purple"
+  },
+  {
+    "id": 18,
+    "item_id": 5014,
+    "scene": "自用选作物",
+    "effect": "藏品催化剂",
+    "type": null,
+    "can_bot_use": null,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": null,
+    "visitor_count_id": {
+      "key": 16,
+      "value": 99
+    },
+    "host_count_id": {
+      "key": 16,
+      "value": 99
+    },
+    "cond": "禁止阶段:6;禁止阶段:7;稀有度排除:1;稀有度排除:2;稀有度排除:3;稀有度排除:5;",
+    "limit_tip": null,
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 15,
+      "y": 20
+    },
+    "offset_mutil": {
+      "x": 100,
+      "y": 45
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item/liquid_bottle/catalys/effect_catalyst_gold"
+  },
+  {
+    "id": 19,
+    "item_id": 5015,
+    "scene": "自用选作物",
+    "effect": "藏品重塑剂",
+    "type": null,
+    "can_bot_use": null,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": null,
+    "visitor_count_id": {
+      "key": 17,
+      "value": 99
+    },
+    "host_count_id": {
+      "key": 17,
+      "value": 99
+    },
+    "cond": "禁止阶段:7;稀有度排除:2;稀有度排除:3;稀有度排除:4;稀有度排除:5;",
+    "limit_tip": null,
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 15,
+      "y": 20
+    },
+    "offset_mutil": {
+      "x": 100,
+      "y": 45
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item/liquid_bottle/repaint/effect_repaint_green"
+  },
+  {
+    "id": 20,
+    "item_id": 5016,
+    "scene": "自用选作物",
+    "effect": "藏品重塑剂",
+    "type": null,
+    "can_bot_use": null,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": null,
+    "visitor_count_id": {
+      "key": 18,
+      "value": 99
+    },
+    "host_count_id": {
+      "key": 18,
+      "value": 99
+    },
+    "cond": "禁止阶段:7;稀有度排除:1;稀有度排除:3;稀有度排除:4;稀有度排除:5;",
+    "limit_tip": null,
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 15,
+      "y": 20
+    },
+    "offset_mutil": {
+      "x": 100,
+      "y": 45
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item/liquid_bottle/repaint/effect_repaint_blue"
+  },
+  {
+    "id": 21,
+    "item_id": 5017,
+    "scene": "自用选作物",
+    "effect": "藏品重塑剂",
+    "type": null,
+    "can_bot_use": null,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": null,
+    "visitor_count_id": {
+      "key": 19,
+      "value": 99
+    },
+    "host_count_id": {
+      "key": 19,
+      "value": 99
+    },
+    "cond": "禁止阶段:7;稀有度排除:1;稀有度排除:2;稀有度排除:4;稀有度排除:5;",
+    "limit_tip": null,
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 15,
+      "y": 20
+    },
+    "offset_mutil": {
+      "x": 100,
+      "y": 45
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item/liquid_bottle/repaint/effect_repaint_purple"
+  },
+  {
+    "id": 22,
+    "item_id": 5018,
+    "scene": "自用选作物",
+    "effect": "藏品重塑剂",
+    "type": null,
+    "can_bot_use": null,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": null,
+    "visitor_count_id": {
+      "key": 20,
+      "value": 99
+    },
+    "host_count_id": {
+      "key": 20,
+      "value": 99
+    },
+    "cond": "禁止阶段:7;稀有度排除:1;稀有度排除:2;稀有度排除:3;稀有度排除:5;",
+    "limit_tip": null,
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 70401001,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 15,
+      "y": 20
+    },
+    "offset_mutil": {
+      "x": 100,
+      "y": 45
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item/liquid_bottle/repaint/effect_repaint_gold"
+  },
+  {
+    "id": 23,
+    "item_id": 6011,
+    "scene": "好友农场",
+    "effect": "农场使坏",
+    "type": "使坏",
+    "can_bot_use": 1,
+    "effect_param1": 1,
+    "effect_param2": null,
+    "item_use_limit": 1,
+    "visitor_count_id": {
+      "key": 7,
+      "value": 100
+    },
+    "host_count_id": {
+      "key": 7,
+      "value": 99999
+    },
+    "cond": "同时存在上限:1",
+    "limit_tip": "场景已存在兔子",
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 20402001,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 432,
+      "y": -224
+    },
+    "offset_mutil": {
+      "x": 432,
+      "y": -224
+    },
+    "effect_res_type": 2,
+    "effect_res_path": "effect/prefab/item//intimacy/effect_rabbit"
+  },
+  {
+    "id": 24,
+    "item_id": 6012,
+    "scene": "好友农场",
+    "effect": "放置互动道具",
+    "type": null,
+    "can_bot_use": 1,
+    "effect_param1": 1,
+    "effect_param2": null,
+    "item_use_limit": 1,
+    "visitor_count_id": {
+      "key": 11,
+      "value": 10
+    },
+    "host_count_id": {
+      "key": 12,
+      "value": 100
+    },
+    "cond": "同时存在上限:1",
+    "limit_tip": "场景已存在发疯大葱",
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 20402002,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 490,
+      "y": -256
+    },
+    "offset_mutil": {
+      "x": 490,
+      "y": -256
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item//intimacy/effect_scallion"
+  },
+  {
+    "id": 25,
+    "item_id": 6012,
+    "scene": "自用无目标",
+    "effect": "放置互动道具",
+    "type": null,
+    "can_bot_use": 1,
+    "effect_param1": 1,
+    "effect_param2": null,
+    "item_use_limit": 1,
+    "visitor_count_id": {
+      "key": 11,
+      "value": 10
+    },
+    "host_count_id": {
+      "key": 12,
+      "value": 100
+    },
+    "cond": "同时存在上限:1",
+    "limit_tip": "场景已存在发疯大葱",
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 20402002,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 490,
+      "y": -256
+    },
+    "offset_mutil": {
+      "x": 490,
+      "y": -256
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item//intimacy/effect_scallion"
+  },
+  {
+    "id": 26,
+    "item_id": 10024,
+    "scene": "好友地块",
+    "effect": "放置装饰",
+    "type": null,
+    "can_bot_use": 1,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": 0,
+    "visitor_count_id": {
+      "key": 21,
+      "value": 100
+    },
+    "host_count_id": {
+      "key": 21,
+      "value": 100
+    },
+    "cond": "穿戴套装:任意_4;禁止阶段:6;禁止阶段:7",
+    "limit_tip": "已达上限",
+    "order": null,
+    "auto_clear": true,
+    "add_audioId": 0,
+    "erase_audioId": 0,
+    "touch_addNode_audioId": 20402002,
+    "touch_eraseNode_audioId": 0,
+    "endDrag_addNode_audioId": 70401002,
+    "endDrag_eraseNode_audioId": 0,
+    "offset": {
+      "x": 490,
+      "y": -256
+    },
+    "offset_mutil": {
+      "x": 490,
+      "y": -256
+    },
+    "effect_res_type": 3,
+    "effect_res_path": "effect/prefab/item//intimacy/effect_scallion"
+  },
+  {
+    "id": 27,
+    "item_id": 80041,
+    "scene": "自己餐厅",
+    "effect": "餐厅外卖",
+    "type": null,
+    "can_bot_use": null,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": null,
+    "visitor_count_id": null,
+    "host_count_id": null,
+    "cond": null,
+    "limit_tip": null,
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": null,
+    "erase_audioId": null,
+    "touch_addNode_audioId": null,
+    "touch_eraseNode_audioId": null,
+    "endDrag_addNode_audioId": null,
+    "endDrag_eraseNode_audioId": null,
+    "offset": null,
+    "offset_mutil": null,
+    "effect_res_type": null,
+    "effect_res_path": "gui/prefab/interact/ani/RSTInteractPlane",
+    "res_bundle": "rstRes"
+  },
+  {
+    "id": 28,
+    "item_id": 80042,
+    "scene": "自己餐厅",
+    "effect": "餐厅外卖",
+    "type": null,
+    "can_bot_use": null,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": null,
+    "visitor_count_id": null,
+    "host_count_id": null,
+    "cond": null,
+    "limit_tip": null,
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": null,
+    "erase_audioId": null,
+    "touch_addNode_audioId": null,
+    "touch_eraseNode_audioId": null,
+    "endDrag_addNode_audioId": null,
+    "endDrag_eraseNode_audioId": null,
+    "offset": null,
+    "offset_mutil": null,
+    "effect_res_type": null,
+    "effect_res_path": "gui/prefab/interact/ani/RSTInteractPlane1",
+    "res_bundle": "rstRes"
+  },
+  {
+    "id": 29,
+    "item_id": 80043,
+    "scene": "自己餐厅",
+    "effect": "餐厅外卖",
+    "type": null,
+    "can_bot_use": null,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": null,
+    "visitor_count_id": null,
+    "host_count_id": null,
+    "cond": null,
+    "limit_tip": null,
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": null,
+    "erase_audioId": null,
+    "touch_addNode_audioId": null,
+    "touch_eraseNode_audioId": null,
+    "endDrag_addNode_audioId": null,
+    "endDrag_eraseNode_audioId": null,
+    "offset": null,
+    "offset_mutil": null,
+    "effect_res_type": null,
+    "effect_res_path": "gui/prefab/interact/ani/RSTInteractPlane2",
+    "res_bundle": "rstRes"
+  },
+  {
+    "id": 39000106,
+    "item_id": 390001,
+    "scene": "好友餐厅",
+    "effect": "餐厅丢垃圾",
+    "type": null,
+    "can_bot_use": null,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": null,
+    "visitor_count_id": {
+      "key": 39000106,
+      "value": 100
+    },
+    "host_count_id": null,
+    "cond": null,
+    "limit_tip": "今日丢垃圾次数已达上限"
+  },
+  {
+    "id": 602106,
+    "item_id": 6021,
+    "scene": "自己或好友餐厅",
+    "effect": "放置互动道具",
+    "type": null,
+    "can_bot_use": 1,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": null,
+    "visitor_count_id": {
+      "key": 602106,
+      "value": 100
+    },
+    "host_count_id": {
+      "key": 602106,
+      "value": 1000
+    },
+    "cond": "解锁长宽长度:3-2",
+    "limit_tip": "没有更多位置放置花篮了",
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": null,
+    "erase_audioId": null,
+    "touch_addNode_audioId": null,
+    "touch_eraseNode_audioId": null,
+    "endDrag_addNode_audioId": null,
+    "endDrag_eraseNode_audioId": null,
+    "offset": null,
+    "offset_mutil": null,
+    "effect_res_type": null,
+    "effect_res_path": "spine/flower/flowerbasket_10001",
+    "res_bundle": "rstRes"
+  },
+  {
+    "id": 602206,
+    "item_id": 6022,
+    "scene": "自己或好友餐厅",
+    "effect": "放置互动道具",
+    "type": null,
+    "can_bot_use": 1,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": null,
+    "visitor_count_id": {
+      "key": 602106,
+      "value": 100
+    },
+    "host_count_id": {
+      "key": 602106,
+      "value": 1000
+    },
+    "cond": "解锁长宽长度:3-2",
+    "limit_tip": "没有更多位置放置花篮了",
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": null,
+    "erase_audioId": null,
+    "touch_addNode_audioId": null,
+    "touch_eraseNode_audioId": null,
+    "endDrag_addNode_audioId": null,
+    "endDrag_eraseNode_audioId": null,
+    "offset": null,
+    "offset_mutil": null,
+    "effect_res_type": null,
+    "effect_res_path": "spine/flower/flowerbasket_20002",
+    "res_bundle": "rstRes"
+  },
+  {
+    "id": 602306,
+    "item_id": 6023,
+    "scene": "自己或好友餐厅",
+    "effect": "放置互动道具",
+    "type": null,
+    "can_bot_use": 1,
+    "effect_param1": null,
+    "effect_param2": null,
+    "item_use_limit": null,
+    "visitor_count_id": {
+      "key": 602106,
+      "value": 100
+    },
+    "host_count_id": {
+      "key": 602106,
+      "value": 1000
+    },
+    "cond": "解锁长宽长度:3-2",
+    "limit_tip": "没有更多位置放置花篮了",
+    "order": null,
+    "auto_clear": null,
+    "add_audioId": null,
+    "erase_audioId": null,
+    "touch_addNode_audioId": null,
+    "touch_eraseNode_audioId": null,
+    "endDrag_addNode_audioId": null,
+    "endDrag_eraseNode_audioId": null,
+    "offset": null,
+    "offset_mutil": null,
+    "effect_res_type": null,
+    "effect_res_path": "spine/flower/flowerbasket_20001",
+    "res_bundle": "rstRes"
+  }
+]

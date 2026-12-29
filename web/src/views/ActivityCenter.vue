@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ActivityTab } from '@/components/activity/BottomNav.vue'
 import type { ActivityDirectoryItemDto, ActivityGameplayKey } from '@/stores/activity-center'
+import type { MugePhase } from '@/stores/muge'
 import { useNotification } from 'naive-ui/es/notification'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -16,11 +17,13 @@ import AutumnActivityPage from './activity-center/AutumnActivityPage.vue'
 import CharityActivityPage from './activity-center/CharityActivityPage.vue'
 import MilkTeaPage from './activity-center/MilkTeaPage.vue'
 import MugePage from './activity-center/MugePage.vue'
+import NewActivityPage from './activity-center/NewActivityPage.vue'
 import PetDiaryPage from './activity-center/PetDiaryPage.vue'
 import QingMeiActivityPage from './activity-center/QingMeiActivityPage.vue'
 import QixiActivityPage from './activity-center/QixiActivityPage.vue'
 import StellarActivityPage from './activity-center/StellarActivityPage.vue'
 import WeatherActivityPage from './activity-center/WeatherActivityPage.vue'
+import WinterActivityPage from './activity-center/WinterActivityPage.vue'
 
 const props = withDefaults(defineProps<{ space?: 'farm' | 'ranch' }>(), { space: 'farm' })
 const router = useRouter()
@@ -38,6 +41,12 @@ watch(selectedActivity, (value) => {
 }, { immediate: true })
 const stellarEntryTab = ref<ActivityTab>('travel')
 const stellarDetailsAvailable = computed(() => !!(season.value || shop.value || constellation.value || solarTerms.value))
+/** 牧歌初启分两期：入口页签决定打开哪一期（MugePage 自己按 phase 拉取）。 */
+const mugePhase = ref<MugePhase>('muge')
+/** 冬日活动有四个页签：从活动中心点进来时按 detailTarget 落到对应页签。 */
+const winterEntryTab = ref<ActivityTab>('snowShop')
+/** 新上线活动（餐厅相聚/新手红包/开业大吉）同理。 */
+const newActEntryTab = ref<ActivityTab>('reunion')
 
 function accountId() {
   return String(currentAccountId.value || '')
@@ -49,10 +58,16 @@ async function openActivity(activity: ActivityDirectoryItemDto) {
     return
   if (gameplay.module.key === 'stellar')
     stellarEntryTab.value = gameplay.entryTab as ActivityTab
+  if (gameplay.module.key === 'muge')
+    mugePhase.value = gameplay.entryTab === 'muge2' ? 'muge2' : 'muge'
+  if (gameplay.module.key === 'winter')
+    winterEntryTab.value = gameplay.entryTab as ActivityTab
+  if (gameplay.module.key === 'newact')
+    newActEntryTab.value = gameplay.entryTab as ActivityTab
 
   selectedActivity.value = gameplay.module.key
   selectedInstanceId.value = activity.instanceId || activity.activityIds.find(id => ['2026092501', '2026110104'].includes(id)) || ''
-  if (['pet', 'wish', 'happy', 'milk', 'muge'].includes(gameplay.module.key))
+  if (['pet', 'wish', 'happy', 'milk', 'muge', 'winter', 'newact'].includes(gameplay.module.key))
     return
   const detailsLoaded = await activityStore.loadDetails(accountId(), gameplay.module.key)
   if (gameplay.module.key === 'qixi' && currentAccountId.value) {
@@ -125,7 +140,7 @@ onUnmounted(() => {
     @back="goBack"
     @open="openActivity"
   />
-  <MugePage v-else-if="selectedActivity === 'muge'" @back="goBack" />
+  <MugePage v-else-if="selectedActivity === 'muge'" :phase="mugePhase" @back="goBack" />
   <MilkTeaPage v-else-if="selectedActivity === 'milk'" @back="goBack" />
   <ShareRewardActivity v-else-if="selectedActivity === 'happy'" :activity-id="selectedInstanceId" @back="goBack" />
   <AutumnActivityPage
@@ -155,6 +170,8 @@ onUnmounted(() => {
     @back="goBack"
   />
   <PetDiaryPage v-else-if="selectedActivity === 'pet'" @back="goBack" />
+  <WinterActivityPage v-else-if="selectedActivity === 'winter'" :entry-tab="winterEntryTab" @back="goBack" />
+  <NewActivityPage v-else-if="selectedActivity === 'newact'" :entry-tab="newActEntryTab" @back="goBack" />
 </template>
 
 <style>

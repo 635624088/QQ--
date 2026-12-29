@@ -1,0 +1,82 @@
+[
+  {
+    "times": 1,
+    "size": 1,
+    "conds": "餐厅等级:12;餐厅装修等级:1",
+    "items": "1034:100000",
+    "score": 0,
+    "max_axis_diff": 1
+  },
+  {
+    "times": 2,
+    "size": 1,
+    "conds": "餐厅等级:22;餐厅装修等级:2",
+    "items": "1034:300000",
+    "score": 0,
+    "max_axis_diff": 1
+  },
+  {
+    "times": 3,
+    "size": 1,
+    "conds": "餐厅等级:32;餐厅装修等级:3",
+    "items": "1034:900000",
+    "score": 0,
+    "max_axis_diff": 1
+  },
+  {
+    "times": 4,
+    "size": 1,
+    "conds": "餐厅等级:42;餐厅装修等级:4",
+    "items": "1034:2800000",
+    "score": 0,
+    "max_axis_diff": 1
+  },
+  {
+    "times": 5,
+    "size": 1,
+    "conds": "餐厅等级:52;餐厅装修等级:5",
+    "items": "1034:6700000",
+    "score": 0,
+    "max_axis_diff": 1
+  },
+  {
+    "times": 6,
+    "size": 1,
+    "conds": "餐厅等级:62;餐厅装修等级:6",
+    "items": "1034:16100000",
+    "score": 0,
+    "max_axis_diff": 1
+  },
+  {
+    "times": 7,
+    "size": 1,
+    "conds": "餐厅等级:72;餐厅装修等级:7",
+    "items": "1034:33500000",
+    "score": 0,
+    "max_axis_diff": 1
+  },
+  {
+    "times": 8,
+    "size": 1,
+    "conds": "餐厅等级:82;餐厅装修等级:8",
+    "items": "1034:66600000",
+    "score": 0,
+    "max_axis_diff": 1
+  },
+  {
+    "times": 9,
+    "size": 1,
+    "conds": "餐厅等级:92;餐厅装修等级:9",
+    "items": "1034:118300000",
+    "score": 0,
+    "max_axis_diff": 1
+  },
+  {
+    "times": 10,
+    "size": 1,
+    "conds": "餐厅等级:100;餐厅装修等级:10",
+    "items": "1034:185500000",
+    "score": 0,
+    "max_axis_diff": 1
+  }
+]

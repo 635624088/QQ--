@@ -1,6 +1,9 @@
 syntax = "proto3";
 package gamepb.globalscenepb;
 
+import "restaurantpb.proto";
+import "userpb.proto";
+
 message GlobalSceneUnlockNotify {
     repeated int32 unlocked_scenes = 1;
     string source = 2;
@@ -17,4 +20,11 @@ message PlayerSceneLoginReply {
     // These initial snapshots are refreshed through existing farm services.
     bytes farm_scene_ext_data = 10;
     bytes big_farm_scene_ext_data = 11;
+    bytes restaurant_scene_ext_data = 12;
+}
+
+message RestaurantSceneExtData {
+    bytes experiments = 1;
+    gamepb.restaurantpb.Restaurant restaurant = 2;
+    gamepb.userpb.MallMsg mall_msg = 3;
 }

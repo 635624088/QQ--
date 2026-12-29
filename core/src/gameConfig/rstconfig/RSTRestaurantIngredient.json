@@ -1,0 +1,548 @@
+[
+  {
+    "ingredient_id": 40002,
+    "type": 1,
+    "name": "白萝卜",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_2_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40003,
+    "type": 1,
+    "name": "胡萝卜",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_3_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40004,
+    "type": 1,
+    "name": "玉米",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_4_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40005,
+    "type": 1,
+    "name": "土豆",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_5_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40006,
+    "type": 1,
+    "name": "茄子",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_6_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40008,
+    "type": 1,
+    "name": "豌豆",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_8_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40009,
+    "type": 1,
+    "name": "辣椒",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_9_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40019,
+    "type": 1,
+    "name": "橙子",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_19_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40035,
+    "type": 1,
+    "name": "荔枝",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_35_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40037,
+    "type": 1,
+    "name": "莲藕",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_37_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40049,
+    "type": 1,
+    "name": "花生",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_49_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40050,
+    "type": 1,
+    "name": "蘑菇",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_50_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40059,
+    "type": 1,
+    "name": "大白菜",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_59_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40060,
+    "type": 1,
+    "name": "水稻",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_60_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40061,
+    "type": 1,
+    "name": "小麦",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_61_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40064,
+    "type": 1,
+    "name": "大葱",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_64_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40065,
+    "type": 1,
+    "name": "大蒜",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_65_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40066,
+    "type": 1,
+    "name": "鲜姜",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_66_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40068,
+    "type": 1,
+    "name": "冬瓜",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_68_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40069,
+    "type": 1,
+    "name": "莴笋",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_69_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40070,
+    "type": 1,
+    "name": "黄豆",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_70_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40071,
+    "type": 1,
+    "name": "小白菜",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_71_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40095,
+    "type": 1,
+    "name": "栗子",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_95_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40096,
+    "type": 1,
+    "name": "生菜",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_96_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40097,
+    "type": 1,
+    "name": "黄瓜",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_97_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40099,
+    "type": 1,
+    "name": "油菜",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_99_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40100,
+    "type": 1,
+    "name": "竹笋",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_100_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40154,
+    "type": 1,
+    "name": "月桂花",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_154_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40305,
+    "type": 1,
+    "name": "韭菜",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_305_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40306,
+    "type": 1,
+    "name": "芹菜",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_306_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40307,
+    "type": 1,
+    "name": "红薯",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_307_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 40441,
+    "type": 1,
+    "name": "红豆",
+    "bundle_name": "plant",
+    "icon": "model/v4/Crop_441_Seed/spriteFrame"
+  },
+  {
+    "ingredient_id": 1060001,
+    "type": 2,
+    "name": "鸡蛋",
+    "bundle_name": "animal",
+    "icon": "texture/1060001/spriteFrame"
+  },
+  {
+    "ingredient_id": 1060002,
+    "type": 2,
+    "name": "鸭蛋",
+    "bundle_name": "animal",
+    "icon": "texture/1060002/spriteFrame"
+  },
+  {
+    "ingredient_id": 1070002,
+    "type": 2,
+    "name": "牛奶",
+    "bundle_name": "animal",
+    "icon": "texture/1070002/spriteFrame"
+  },
+  {
+    "ingredient_id": 2060001,
+    "type": 2,
+    "name": "鸡",
+    "bundle_name": "animal",
+    "icon": "texture/60001_4/spriteFrame"
+  },
+  {
+    "ingredient_id": 2060002,
+    "type": 2,
+    "name": "鸭",
+    "bundle_name": "animal",
+    "icon": "texture/60002_4/spriteFrame"
+  },
+  {
+    "ingredient_id": 2060003,
+    "type": 2,
+    "name": "鹅",
+    "bundle_name": "animal",
+    "icon": "texture/60003_4/spriteFrame"
+  },
+  {
+    "ingredient_id": 2070001,
+    "type": 2,
+    "name": "羊",
+    "bundle_name": "animal",
+    "icon": "texture/70001_4/spriteFrame"
+  },
+  {
+    "ingredient_id": 2070002,
+    "type": 2,
+    "name": "牛",
+    "bundle_name": "animal",
+    "icon": "texture/70002_4/spriteFrame"
+  },
+  {
+    "ingredient_id": 2070004,
+    "type": 2,
+    "name": "猪",
+    "bundle_name": "animal",
+    "icon": "texture/70004_4/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999001,
+    "type": 3,
+    "name": "花椒",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0001/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999002,
+    "type": 3,
+    "name": "白糖",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0002/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999003,
+    "type": 3,
+    "name": "海带",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0003/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999004,
+    "type": 3,
+    "name": "蕨菜",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0004/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999005,
+    "type": 3,
+    "name": "荷叶",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0005/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999006,
+    "type": 3,
+    "name": "莼菜",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0006/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999007,
+    "type": 3,
+    "name": "芝麻",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0007/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999008,
+    "type": 3,
+    "name": "豆瓣酱",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0008/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999009,
+    "type": 3,
+    "name": "豆豉",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0009/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999010,
+    "type": 3,
+    "name": "梅干菜",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0010/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999011,
+    "type": 3,
+    "name": "雪菜",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0011/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999012,
+    "type": 3,
+    "name": "龙井茶",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0012/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999013,
+    "type": 3,
+    "name": "红糟",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0013/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999014,
+    "type": 3,
+    "name": "蚝油",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0014/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999015,
+    "type": 3,
+    "name": "竹荪",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0015/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999016,
+    "type": 3,
+    "name": "酒酿",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0016/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999017,
+    "type": 3,
+    "name": "火腿",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0017/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999018,
+    "type": 3,
+    "name": "腊肉",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0018/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999019,
+    "type": 3,
+    "name": "鲜鱼",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0019/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999020,
+    "type": 3,
+    "name": "河鲜",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0020/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999021,
+    "type": 3,
+    "name": "海鲜",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0021/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999022,
+    "type": 3,
+    "name": "燕窝",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0022/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999023,
+    "type": 3,
+    "name": "折耳根",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0023/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999024,
+    "type": 3,
+    "name": "山药",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0024/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999025,
+    "type": 3,
+    "name": "香芋",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0025/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999026,
+    "type": 3,
+    "name": "素翅",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0026/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999027,
+    "type": 3,
+    "name": "马蹄",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0027/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999028,
+    "type": 3,
+    "name": "蒲菜",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0028/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999029,
+    "type": 3,
+    "name": "包菜",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0029/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999030,
+    "type": 3,
+    "name": "青椒",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0030/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999031,
+    "type": 3,
+    "name": "醋",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0031/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999032,
+    "type": 3,
+    "name": "空心菜",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0032/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999033,
+    "type": 3,
+    "name": "香菜",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0033/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999034,
+    "type": 3,
+    "name": "莲子",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0034/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999035,
+    "type": 3,
+    "name": "香椿",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0035/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999036,
+    "type": 3,
+    "name": "石耳",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0036/spriteFrame"
+  },
+  {
+    "ingredient_id": 1999037,
+    "type": 3,
+    "name": "桂花",
+    "bundle_name": "food",
+    "icon": "texure/shicai/food_0037/spriteFrame"
+  }
+]

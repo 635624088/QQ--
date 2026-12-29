@@ -7,11 +7,18 @@ const route = useRoute()
 
 // 与侧栏使用同一份名称和图标，只在底栏放最常用的五项。
 const MOBILE_ITEMS: Array<[string, string?]> = [['dashboard'], ['personal'], ['activity-center'], ['game-mall', '商城'], ['Settings']]
-const items = computed(() => MOBILE_ITEMS.flatMap(([name, shortLabel]) => {
-  const inRanch = route.meta.gameSpace === 'ranch'
-  const item = getSpaceMenu(inRanch).find(item => item.name === `${inRanch ? 'ranch-' : ''}${name}`)
-  return item ? [{ path: `/${item.path}`, label: shortLabel || item.label, icon: item.icon }] : []
-}))
+const items = computed(() => {
+  const space = (route.meta.gameSpace as 'ranch' | 'restaurant' | undefined) || 'farm'
+  if (space === 'restaurant') {
+    return getSpaceMenu('restaurant').filter(item => ['restaurant-dashboard', 'restaurant-recipes', 'restaurant-staff', 'restaurant-events', 'restaurant-Settings'].includes(item.name))
+      .map(item => ({ path: `/${item.path}`, label: item.label, icon: item.icon }))
+  }
+  const prefix = space === 'ranch' ? 'ranch-' : ''
+  return MOBILE_ITEMS.flatMap(([name, shortLabel]) => {
+    const item = getSpaceMenu(space).find(item => item.name === `${prefix}${name}`)
+    return item ? [{ path: `/${item.path}`, label: shortLabel || item.label, icon: item.icon }] : []
+  })
+})
 </script>
 
 <template>

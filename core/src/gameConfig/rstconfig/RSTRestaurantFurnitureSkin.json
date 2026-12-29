@@ -1,0 +1,812 @@
+[
+  {
+    "id": 180100010001,
+    "furniture_id": 18010001,
+    "isDisabled": false,
+    "score": 0
+  },
+  {
+    "id": 180100010002,
+    "furniture_id": 18010001,
+    "isDisabled": false,
+    "score": 0
+  },
+  {
+    "id": 180100010003,
+    "furniture_id": 18010001,
+    "isDisabled": false,
+    "score": 0
+  },
+  {
+    "id": 180100010004,
+    "furniture_id": 18010001,
+    "isDisabled": false,
+    "score": 0
+  },
+  {
+    "id": 180100010005,
+    "furniture_id": 18010001,
+    "isDisabled": false,
+    "score": 0
+  },
+  {
+    "id": 180100010009,
+    "furniture_id": 18010001,
+    "isDisabled": false,
+    "score": 350
+  },
+  {
+    "id": 180100010010,
+    "furniture_id": 18010001,
+    "isDisabled": false,
+    "score": 350
+  },
+  {
+    "id": 180100010011,
+    "furniture_id": 18010001,
+    "isDisabled": false,
+    "score": 350
+  },
+  {
+    "id": 180100010012,
+    "furniture_id": 18010001,
+    "isDisabled": false,
+    "score": 350
+  },
+  {
+    "id": 180100010013,
+    "furniture_id": 18010001,
+    "isDisabled": false,
+    "score": 350
+  },
+  {
+    "id": 180100010014,
+    "furniture_id": 18010001,
+    "isDisabled": false,
+    "score": 350
+  },
+  {
+    "id": 180100010015,
+    "furniture_id": 18010001,
+    "isDisabled": false,
+    "score": 350
+  },
+  {
+    "id": 180100010016,
+    "furniture_id": 18010001,
+    "isDisabled": false,
+    "score": 840
+  },
+  {
+    "id": 180100010017,
+    "furniture_id": 18010001,
+    "isDisabled": false,
+    "score": 840
+  },
+  {
+    "id": 180100010018,
+    "furniture_id": 18010001,
+    "isDisabled": false,
+    "score": 840
+  },
+  {
+    "id": 180200010001,
+    "furniture_id": 18020001,
+    "isDisabled": false,
+    "score": 0
+  },
+  {
+    "id": 180200010002,
+    "furniture_id": 18020001,
+    "isDisabled": false,
+    "score": 0
+  },
+  {
+    "id": 180200010003,
+    "furniture_id": 18020001,
+    "isDisabled": false,
+    "score": 0
+  },
+  {
+    "id": 180200010004,
+    "furniture_id": 18020001,
+    "isDisabled": false,
+    "score": 0
+  },
+  {
+    "id": 180200010005,
+    "furniture_id": 18020001,
+    "isDisabled": false,
+    "score": 0
+  },
+  {
+    "id": 180200010011,
+    "furniture_id": 18020001,
+    "isDisabled": false,
+    "score": 275
+  },
+  {
+    "id": 180200010016,
+    "furniture_id": 18020001,
+    "isDisabled": false,
+    "score": 275
+  },
+  {
+    "id": 180200010017,
+    "furniture_id": 18020001,
+    "isDisabled": false,
+    "score": 275
+  },
+  {
+    "id": 180200010018,
+    "furniture_id": 18020001,
+    "isDisabled": false,
+    "score": 275
+  },
+  {
+    "id": 180200010019,
+    "furniture_id": 18020001,
+    "isDisabled": false,
+    "score": 275
+  },
+  {
+    "id": 180200010020,
+    "furniture_id": 18020001,
+    "isDisabled": false,
+    "score": 275
+  },
+  {
+    "id": 180200010021,
+    "furniture_id": 18020001,
+    "isDisabled": false,
+    "score": 275
+  },
+  {
+    "id": 180200010022,
+    "furniture_id": 18020001,
+    "isDisabled": false,
+    "score": 660
+  },
+  {
+    "id": 180200010023,
+    "furniture_id": 18020001,
+    "isDisabled": false,
+    "score": 660
+  },
+  {
+    "id": 180200010024,
+    "furniture_id": 18020001,
+    "isDisabled": false,
+    "score": 660
+  },
+  {
+    "id": 180300010001,
+    "furniture_id": 18030001,
+    "isDisabled": false,
+    "score": 56
+  },
+  {
+    "id": 180300010009,
+    "furniture_id": 18030001,
+    "isDisabled": false,
+    "score": 350
+  },
+  {
+    "id": 180300010010,
+    "furniture_id": 18030001,
+    "isDisabled": false,
+    "score": 350
+  },
+  {
+    "id": 180300010011,
+    "furniture_id": 18030001,
+    "isDisabled": false,
+    "score": 350
+  },
+  {
+    "id": 180300010012,
+    "furniture_id": 18030001,
+    "isDisabled": false,
+    "score": 350
+  },
+  {
+    "id": 180300010013,
+    "furniture_id": 18030001,
+    "isDisabled": false,
+    "score": 350
+  },
+  {
+    "id": 180300010014,
+    "furniture_id": 18030001,
+    "isDisabled": false,
+    "score": 350
+  },
+  {
+    "id": 180300010015,
+    "furniture_id": 18030001,
+    "isDisabled": false,
+    "score": 350
+  },
+  {
+    "id": 180300010016,
+    "furniture_id": 18030001,
+    "isDisabled": false,
+    "score": 840
+  },
+  {
+    "id": 180300010017,
+    "furniture_id": 18030001,
+    "isDisabled": false,
+    "score": 840
+  },
+  {
+    "id": 180300010018,
+    "furniture_id": 18030001,
+    "isDisabled": false,
+    "score": 840
+  },
+  {
+    "id": 180400010001,
+    "furniture_id": 18040001,
+    "isDisabled": false,
+    "score": 68
+  },
+  {
+    "id": 180400010002,
+    "furniture_id": 18040001,
+    "isDisabled": false,
+    "score": 68
+  },
+  {
+    "id": 180400010003,
+    "furniture_id": 18040001,
+    "isDisabled": false,
+    "score": 425
+  },
+  {
+    "id": 180400010004,
+    "furniture_id": 18040001,
+    "isDisabled": false,
+    "score": 425
+  },
+  {
+    "id": 180400010005,
+    "furniture_id": 18040001,
+    "isDisabled": false,
+    "score": 425
+  },
+  {
+    "id": 180400010006,
+    "furniture_id": 18040001,
+    "isDisabled": false,
+    "score": 425
+  },
+  {
+    "id": 180400010009,
+    "furniture_id": 18040001,
+    "isDisabled": false,
+    "score": 1020
+  },
+  {
+    "id": 180400010010,
+    "furniture_id": 18040001,
+    "isDisabled": false,
+    "score": 1020
+  },
+  {
+    "id": 180400010011,
+    "furniture_id": 18040001,
+    "isDisabled": false,
+    "score": 1020
+  },
+  {
+    "id": 180500010001,
+    "furniture_id": 18050001,
+    "isDisabled": false,
+    "score": 68
+  },
+  {
+    "id": 180500010005,
+    "furniture_id": 18050001,
+    "isDisabled": false,
+    "score": 1020
+  },
+  {
+    "id": 180500010006,
+    "furniture_id": 18050001,
+    "isDisabled": false,
+    "score": 1020
+  },
+  {
+    "id": 180500010007,
+    "furniture_id": 18050001,
+    "isDisabled": false,
+    "score": 1020
+  },
+  {
+    "id": 180500010008,
+    "furniture_id": 18050001,
+    "isDisabled": false,
+    "score": 425
+  },
+  {
+    "id": 180500010009,
+    "furniture_id": 18050001,
+    "isDisabled": false,
+    "score": 425
+  },
+  {
+    "id": 180500010010,
+    "furniture_id": 18050001,
+    "isDisabled": false,
+    "score": 425
+  },
+  {
+    "id": 180500010011,
+    "furniture_id": 18050001,
+    "isDisabled": false,
+    "score": 425
+  },
+  {
+    "id": 180600010001,
+    "furniture_id": 18060001,
+    "isDisabled": false,
+    "score": 32
+  },
+  {
+    "id": 180600010002,
+    "furniture_id": 18060001,
+    "isDisabled": false,
+    "score": 200
+  },
+  {
+    "id": 180600010003,
+    "furniture_id": 18060001,
+    "isDisabled": false,
+    "score": 200
+  },
+  {
+    "id": 180600010004,
+    "furniture_id": 18060001,
+    "isDisabled": false,
+    "score": 200
+  },
+  {
+    "id": 180600010005,
+    "furniture_id": 18060001,
+    "isDisabled": false,
+    "score": 200
+  },
+  {
+    "id": 180600010006,
+    "furniture_id": 18060001,
+    "isDisabled": false,
+    "score": 200
+  },
+  {
+    "id": 180600010007,
+    "furniture_id": 18060001,
+    "isDisabled": false,
+    "score": 200
+  },
+  {
+    "id": 180600010008,
+    "furniture_id": 18060001,
+    "isDisabled": false,
+    "score": 200
+  },
+  {
+    "id": 180600010009,
+    "furniture_id": 18060001,
+    "isDisabled": false,
+    "score": 480
+  },
+  {
+    "id": 180600010010,
+    "furniture_id": 18060001,
+    "isDisabled": false,
+    "score": 480
+  },
+  {
+    "id": 180600010011,
+    "furniture_id": 18060001,
+    "isDisabled": false,
+    "score": 480
+  },
+  {
+    "id": 180700010001,
+    "furniture_id": 18070001,
+    "isDisabled": false,
+    "score": 44
+  },
+  {
+    "id": 180700010006,
+    "furniture_id": 18070001,
+    "isDisabled": false,
+    "score": 275
+  },
+  {
+    "id": 180700010007,
+    "furniture_id": 18070001,
+    "isDisabled": false,
+    "score": 275
+  },
+  {
+    "id": 180700010008,
+    "furniture_id": 18070001,
+    "isDisabled": false,
+    "score": 275
+  },
+  {
+    "id": 180700010009,
+    "furniture_id": 18070001,
+    "isDisabled": false,
+    "score": 275
+  },
+  {
+    "id": 180700010010,
+    "furniture_id": 18070001,
+    "isDisabled": false,
+    "score": 275
+  },
+  {
+    "id": 180700010011,
+    "furniture_id": 18070001,
+    "isDisabled": false,
+    "score": 275
+  },
+  {
+    "id": 180700010012,
+    "furniture_id": 18070001,
+    "isDisabled": false,
+    "score": 275
+  },
+  {
+    "id": 180700010013,
+    "furniture_id": 18070001,
+    "isDisabled": false,
+    "score": 660
+  },
+  {
+    "id": 180700010014,
+    "furniture_id": 18070001,
+    "isDisabled": false,
+    "score": 660
+  },
+  {
+    "id": 180700010015,
+    "furniture_id": 18070001,
+    "isDisabled": false,
+    "score": 660
+  },
+  {
+    "id": 180800010001,
+    "furniture_id": 18080001,
+    "isDisabled": false
+  },
+  {
+    "id": 180800020001,
+    "furniture_id": 18080002,
+    "isDisabled": false
+  },
+  {
+    "id": 180800080001,
+    "furniture_id": 18080008,
+    "isDisabled": false
+  },
+  {
+    "id": 180800090001,
+    "furniture_id": 18080009,
+    "isDisabled": false
+  },
+  {
+    "id": 180800100001,
+    "furniture_id": 18080010,
+    "isDisabled": false
+  },
+  {
+    "id": 180800110001,
+    "furniture_id": 18080011,
+    "isDisabled": false
+  },
+  {
+    "id": 180800120001,
+    "furniture_id": 18080012,
+    "isDisabled": false
+  },
+  {
+    "id": 180800130001,
+    "furniture_id": 18080013,
+    "isDisabled": false
+  },
+  {
+    "id": 180800140001,
+    "furniture_id": 18080014,
+    "isDisabled": false
+  },
+  {
+    "id": 180800150001,
+    "furniture_id": 18080015,
+    "isDisabled": false
+  },
+  {
+    "id": 180800160001,
+    "furniture_id": 18080016,
+    "isDisabled": false
+  },
+  {
+    "id": 180800170001,
+    "furniture_id": 18080017,
+    "isDisabled": false
+  },
+  {
+    "id": 180800180001,
+    "furniture_id": 18080018,
+    "isDisabled": false
+  },
+  {
+    "id": 180800190001,
+    "furniture_id": 18080019,
+    "isDisabled": false
+  },
+  {
+    "id": 180800200001,
+    "furniture_id": 18080020,
+    "isDisabled": false
+  },
+  {
+    "id": 180800210001,
+    "furniture_id": 18080021,
+    "isDisabled": false
+  },
+  {
+    "id": 180800220001,
+    "furniture_id": 18080022,
+    "isDisabled": false
+  },
+  {
+    "id": 180800230001,
+    "furniture_id": 18080023,
+    "isDisabled": false
+  },
+  {
+    "id": 180800240001,
+    "furniture_id": 18080024,
+    "isDisabled": false
+  },
+  {
+    "id": 180800250001,
+    "furniture_id": 18080025,
+    "isDisabled": false
+  },
+  {
+    "id": 180800260001,
+    "furniture_id": 18080026,
+    "isDisabled": false
+  },
+  {
+    "id": 180800270001,
+    "furniture_id": 18080027,
+    "isDisabled": false
+  },
+  {
+    "id": 180900030001,
+    "furniture_id": 18090003,
+    "isDisabled": false
+  },
+  {
+    "id": 180900040001,
+    "furniture_id": 18090004,
+    "isDisabled": false
+  },
+  {
+    "id": 180900050001,
+    "furniture_id": 18090005,
+    "isDisabled": false
+  },
+  {
+    "id": 180900060001,
+    "furniture_id": 18090006,
+    "isDisabled": false
+  },
+  {
+    "id": 180900070001,
+    "furniture_id": 18090007,
+    "isDisabled": false
+  },
+  {
+    "id": 180900080001,
+    "furniture_id": 18090008,
+    "isDisabled": false
+  },
+  {
+    "id": 180900120001,
+    "furniture_id": 18090012,
+    "isDisabled": false
+  },
+  {
+    "id": 180900130001,
+    "furniture_id": 18090013,
+    "isDisabled": false
+  },
+  {
+    "id": 180900140001,
+    "furniture_id": 18090014,
+    "isDisabled": false
+  },
+  {
+    "id": 180900150001,
+    "furniture_id": 18090015,
+    "isDisabled": false
+  },
+  {
+    "id": 180900160001,
+    "furniture_id": 18090016,
+    "isDisabled": false
+  },
+  {
+    "id": 180900170001,
+    "furniture_id": 18090017,
+    "isDisabled": false
+  },
+  {
+    "id": 180900180001,
+    "furniture_id": 18090018,
+    "isDisabled": false
+  },
+  {
+    "id": 180900190001,
+    "furniture_id": 18090019,
+    "isDisabled": false
+  },
+  {
+    "id": 180900200001,
+    "furniture_id": 18090020,
+    "isDisabled": false
+  },
+  {
+    "id": 180900210001,
+    "furniture_id": 18090021,
+    "isDisabled": false
+  },
+  {
+    "id": 180900220001,
+    "furniture_id": 18090022,
+    "isDisabled": false
+  },
+  {
+    "id": 180900230001,
+    "furniture_id": 18090023,
+    "isDisabled": false
+  },
+  {
+    "id": 180900240001,
+    "furniture_id": 18090024,
+    "isDisabled": false
+  },
+  {
+    "id": 181000010001,
+    "furniture_id": 18100001,
+    "isDisabled": false
+  },
+  {
+    "id": 181000090001,
+    "furniture_id": 18100009,
+    "isDisabled": false
+  },
+  {
+    "id": 181000120001,
+    "furniture_id": 18100012,
+    "isDisabled": false
+  },
+  {
+    "id": 181000130001,
+    "furniture_id": 18100013,
+    "isDisabled": false
+  },
+  {
+    "id": 181000140001,
+    "furniture_id": 18100014,
+    "isDisabled": false
+  },
+  {
+    "id": 181000150001,
+    "furniture_id": 18100015,
+    "isDisabled": false
+  },
+  {
+    "id": 181000160001,
+    "furniture_id": 18100016,
+    "isDisabled": false
+  },
+  {
+    "id": 181000170001,
+    "furniture_id": 18100017,
+    "isDisabled": false
+  },
+  {
+    "id": 181000180001,
+    "furniture_id": 18100018,
+    "isDisabled": false
+  },
+  {
+    "id": 181000190001,
+    "furniture_id": 18100019,
+    "isDisabled": false
+  },
+  {
+    "id": 181000200001,
+    "furniture_id": 18100020,
+    "isDisabled": false
+  },
+  {
+    "id": 181000210001,
+    "furniture_id": 18100021,
+    "isDisabled": false
+  },
+  {
+    "id": 181000220001,
+    "furniture_id": 18100022,
+    "isDisabled": false
+  },
+  {
+    "id": 181000230001,
+    "furniture_id": 18100023,
+    "isDisabled": false
+  },
+  {
+    "id": 181000240001,
+    "furniture_id": 18100024,
+    "isDisabled": false
+  },
+  {
+    "id": 181000250001,
+    "furniture_id": 18100025,
+    "isDisabled": false
+  },
+  {
+    "id": 181000260001,
+    "furniture_id": 18100026,
+    "isDisabled": false
+  },
+  {
+    "id": 181000270001,
+    "furniture_id": 18100027,
+    "isDisabled": false
+  },
+  {
+    "id": 181000280001,
+    "furniture_id": 18100028,
+    "isDisabled": false
+  },
+  {
+    "id": 181000290001,
+    "furniture_id": 18100029,
+    "isDisabled": false
+  },
+  {
+    "id": 181000300001,
+    "furniture_id": 18100030,
+    "isDisabled": false
+  },
+  {
+    "id": 181000310001,
+    "furniture_id": 18100031,
+    "isDisabled": false
+  },
+  {
+    "id": 181000320001,
+    "furniture_id": 18100032,
+    "isDisabled": false
+  },
+  {
+    "id": 181100010001,
+    "furniture_id": 18110001,
+    "isDisabled": false
+  },
+  {
+    "id": 181100010002,
+    "furniture_id": 18110001,
+    "isDisabled": false
+  }
+]

@@ -13,23 +13,32 @@ message CheckCanShareReply {
     bool can_share = 1;
 }
 
-// --- 分享上报（每日礼包：field_1=1/field_4=42；青梅酿：field_1=11/field_4=215） ---
+// --- 分享上报（1.19.0.8） ---
+message ShareInfo {
+    int64 share_count = 1;
+    bool is_claimed = 2;
+}
+
 message ReportShareRequest {
-    int32 field_1 = 1;
-    int32 field_4 = 4;
+    int64 share_id = 1;
+    repeated int64 params = 2;
+    int32 channel = 3;
+    int64 doc_id = 4;
 }
 
 message ReportShareReply {
-    bytes result = 1;
+    map<int64, ShareInfo> share_infos = 1;
 }
 
-// --- 分享奖励（抓包确认：field_1=true） ---
+// --- 分享奖励 ---
 message ClaimShareRewardRequest {
-    bool field_1 = 1;
+    int64 share_id = 1;
 }
 
 message ClaimShareRewardReply {
-    repeated corepb.Item items = 1;
+    repeated corepb.Item rewards = 1;
+    map<int64, ShareInfo> share_infos = 2;
+    repeated corepb.Item compensated_items = 3;
 }
 
 // --- 获取邀请信息 ---

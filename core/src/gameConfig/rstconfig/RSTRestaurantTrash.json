@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "icon_res": "restaurant/texture/rubbish/img_pingguo1",
+    "icon_bundle": "rstRes"
+  },
+  {
+    "id": 2,
+    "icon_res": "restaurant/texture/rubbish/img_pingguo2",
+    "icon_bundle": "rstRes"
+  },
+  {
+    "id": 3,
+    "icon_res": "restaurant/texture/rubbish/img_xaingjiao",
+    "icon_bundle": "rstRes"
+  },
+  {
+    "id": 4,
+    "icon_res": "restaurant/texture/rubbish/img_ylg1",
+    "icon_bundle": "rstRes"
+  },
+  {
+    "id": 5,
+    "icon_res": "restaurant/texture/rubbish/img_ylg2",
+    "icon_bundle": "rstRes"
+  },
+  {
+    "id": 6,
+    "icon_res": "restaurant/texture/rubbish/img_yugutou1",
+    "icon_bundle": "rstRes"
+  }
+]

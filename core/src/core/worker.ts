@@ -17,6 +17,7 @@ const { performDailyMonthCardGift, getMonthCardDailyState } = require('../servic
 const { performDailyVipGift, getVipDailyState } = require('../services/qqvip');
 const { runExclusiveAutomationTask } = require('../services/automation-lock');
 const ranchAutomation = require('../services/ranch/automation');
+const restaurantAutomation = require('../services/restaurant/automation');
 const { isRanchMarketEnabled, RANCH_MARKET_SWITCH_BY_CURRENCY } = require('../config/ranch-automation');
 const { createScheduler, getSchedulerRegistrySnapshot } = require('../services/scheduler');
 const { checkDailyShareStatus, getShareDailyState } = require('../services/share');
@@ -115,7 +116,7 @@ let nextFarmRunAt: number = 0;
 let friendTaskRunning: boolean = false;
 let nextFriendRunAt: number = 0;
 // 网关卡住时各定时任务的退避时长（毫秒），0 表示按正常间隔跑
-const businessBackoffMs: Record<string, number> = { farm: 0, friend: 0, ranch: 0 };
+const businessBackoffMs: Record<string, number> = { farm: 0, friend: 0, ranch: 0, restaurant: 0 };
 let lastStatusHash: string = '';
 let lastStatusSentAt: number = 0;
 let onSellGain: ((deltaGold: any) => void) | null = null;
@@ -129,6 +130,8 @@ let shutdownStarted: boolean = false;
 let runtimeGeneration: number = 0;
 let lastDailyRunDate: string = '';
 let ranchRoutineQueued = false;
+let restaurantRoutineQueued = false;
+let restaurantDeferredUntil = 0;
 let initialFarmCheckDone = false;
 let initialFriendCheckDone = false;
 let ranchDeferredUntil = 0;
@@ -139,6 +142,12 @@ function ranchNextRunAt(): number {
         || !initialFarmCheckDone || !initialFriendCheckDone) return Infinity;
     const state = ranchAutomation.getRoutineState();
     return Math.max(state.nextCheckAt, ranchDeferredUntil);
+}
+
+function restaurantNextRunAt(): number {
+    if (!unifiedSchedulerRunning || restaurantRoutineQueued || ranchRoutineQueued || farmTaskRunning || friendTaskRunning) return Infinity;
+    const state = restaurantAutomation.getRoutineState();
+    return Math.max(state.nextCheckAt, restaurantDeferredUntil);
 }
 
 function wakeRanchMarketExchange({ id }: { id: 7002 | 1008 }): void {
@@ -191,6 +200,31 @@ function runRanchRoutine(detached = false): Promise<void> {
         scheduleUnifiedNextTick();
     });
 }
+function runRestaurantRoutine(detached = false): Promise<void> {
+    if (!loginReady || Date.now() < restaurantNextRunAt()) return Promise.resolve();
+    const generation = runtimeGeneration;
+    restaurantRoutineQueued = true;
+    return runExclusiveAutomationTask('restaurant_routine', async () => {
+        if (!loginReady || generation !== runtimeGeneration) return;
+        if (ranchRoutineQueued || farmTaskRunning || friendTaskRunning) return;
+        const deferMs = nextBusinessTickDeferMs('restaurant');
+        if (deferMs > 0) {
+            restaurantDeferredUntil = Date.now() + deferMs;
+            return;
+        }
+        if (!isGatewayIdleForLowPriority(getGatewayLoad())) {
+            restaurantDeferredUntil = Date.now() + 1000;
+            return;
+        }
+        const state = restaurantAutomation.getRoutineState();
+        if (state.doneToday || Date.now() < state.nextCheckAt) return;
+        await runWithRequestClass('friend', () => restaurantAutomation.run());
+    }, { detached }).finally(() => {
+        restaurantRoutineQueued = false;
+        scheduleUnifiedNextTick();
+    });
+}
+
 const workerScheduler = createScheduler('worker');
 
 async function runDailyRoutines(force: boolean = false): Promise<void> {
@@ -286,7 +320,7 @@ function resetUnifiedSchedule(): void {
     businessBackoffMs.friend = 0;
 }
 
-const BUSINESS_TICK_LABEL: Record<string, string> = { farm: '农场定时任务', friend: '好友定时任务', ranch: '牧场定时任务' };
+const BUSINESS_TICK_LABEL: Record<string, string> = { farm: '农场定时任务', friend: '好友定时任务', ranch: '牧场定时任务', restaurant: '餐厅定时任务' };
 
 function describeGatewayStall(load: any): string {
     const parts: string[] = [];
@@ -406,7 +440,7 @@ async function runUnifiedTick(): Promise<void> {
     const now = Date.now();
     const dueFarm = now >= nextFarmRunAt;
     const dueFriend = now >= nextFriendRunAt;
-    if (!dueFarm && !dueFriend && now < ranchNextRunAt()) return;
+    if (!dueFarm && !dueFriend && now < ranchNextRunAt() && now < restaurantNextRunAt()) return;
 
     const auto = getAutomation();
     // 好友按单次访问持锁，等待间隔不阻塞后续农场巡查。
@@ -414,6 +448,7 @@ async function runUnifiedTick(): Promise<void> {
     if (!unifiedSchedulerRunning || !loginReady || generation !== runtimeGeneration) return;
     if (dueFriend && !friendTaskRunning) void runFriendTick(auto);
     void runRanchRoutine(true).catch((error: any) => logWarn('牧场', `牧场例程失败：${error.message}`));
+    void runRestaurantRoutine(true).catch((error: any) => logWarn('餐厅', `餐厅例程失败：${error.message}`));
 }
 
 function scheduleUnifiedNextTick(): void {
@@ -428,6 +463,7 @@ function scheduleUnifiedNextTick(): void {
         farmTaskRunning ? Number.POSITIVE_INFINITY : (Number(nextFarmRunAt) || (now + 1000)),
         friendTaskRunning ? Number.POSITIVE_INFINITY : (Number(nextFriendRunAt) || (now + 1000)),
         ranchNextRunAt(),
+        restaurantNextRunAt(),
     );
     if (!Number.isFinite(nextAt)) return;
     const delayMs = Math.max(1000, nextAt - now); // 最低 1 秒
@@ -451,6 +487,7 @@ function startUnifiedScheduler(): void {
     initialFriendCheckDone = false;
     ranchDeferredUntil = 0;
     businessBackoffMs.ranch = 0;
+    businessBackoffMs.restaurant = 0;
     unifiedSchedulerRunning = true;
     resetUnifiedSchedule();
     scheduleUnifiedNextTick();
@@ -1222,14 +1259,50 @@ async function handleApiCall(msg: any): Promise<void> {
                 case 'advanceWeatherResearch':
                     result = await require('../services/activity-center').advanceWeatherResearch(args[0]);
                     break;
+                case 'getWinterActivities':
+                    result = await require('../services/activity-center/winter-activities').getWinterActivities();
+                    break;
+                case 'exchangeWinterSnowVillageGoods':
+                    result = await require('../services/activity-center/winter-activities').exchangeSnowVillageGoods(args[0], args[1]);
+                    break;
+                case 'claimWinterSnowVillageShareReward':
+                    result = await require('../services/activity-center/winter-activities').claimSnowVillageShareReward(args[0]);
+                    break;
+                case 'claimWinterSichuanJourneyTiers':
+                    result = await require('../services/activity-center/winter-activities').claimSichuanJourneyTiers();
+                    break;
+                case 'unlockWinterSichuanJourneyPass':
+                    result = await require('../services/activity-center/winter-activities').unlockSichuanJourneyPass(args[0]);
+                    break;
+                case 'claimWinterBoomPlanTiers':
+                    result = await require('../services/activity-center/winter-activities').claimSichuanJourneyTiers('boomPlan');
+                    break;
+                case 'unlockWinterBoomPlanPass':
+                    result = await require('../services/activity-center/winter-activities').unlockSichuanJourneyPass(args[0], 'boomPlan');
+                    break;
+                case 'getRestaurantPage':
+                    result = await require('../services/restaurant/service').getPage(String(args[0] || 'overview'));
+                    break;
+                case 'operateRestaurant':
+                    result = await require('../services/restaurant/actions').manual(String(args[0]), args[1]);
+                    break;
+                case 'claimRestaurantEvents':
+                    result = await require('../services/restaurant/automation').claimEventsManual();
+                    break;
+                case 'getNewActivities':
+                    result = await require('../services/activity-center/new-activities').getNewActivities();
+                    break;
+                case 'refreshRestaurantReunion':
+                    result = await require('../services/activity-center/new-activities').refreshReunion();
+                    break;
                 case 'getAutumnActivity':
                     result = await require('../services/autumn-activities').getAutumnActivity(args[0]);
                     break;
                 case 'getMugeActivity':
-                    result = await require('../services/muge-activity').getMugeActivity();
+                    result = await require('../services/muge-activity').getMugeActivity(args[0]);
                     break;
                 case 'operateMugeActivity':
-                    result = await require('../services/muge-activity').operateMugeActivity(args[0], args[1]);
+                    result = await require('../services/muge-activity').operateMugeActivity(args[0], args[1], args[2]);
                     break;
                 case 'getMilkTeaActivity':
                     result = await require('../services/milk-tea').getMilkTeaActivity(args[0], args[1]);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MugeAction, MugeTier } from '@/stores/muge'
+import type { MugeAction, MugePhase, MugeTier } from '@/stores/muge'
 import { NButton } from 'naive-ui/es/button'
 import { NTab, NTabs } from 'naive-ui/es/tabs'
 import { storeToRefs } from 'pinia'
@@ -17,6 +17,8 @@ type Section = 'celebration' | 'friends' | 'handbook' | 'personality'
 type Tone = 'done' | 'ready' | 'idle' | 'locked'
 
 defineEmits<{ back: [] }>()
+/** 一期含兴牧庆典/牧友同行/牧场人格，二期（牧歌初启·第二期）只有成长手册。 */
+const props = withDefaults(defineProps<{ phase?: MugePhase }>(), { phase: 'muge' })
 const store = useMugeStore()
 const { state, busy, error, needsRefresh } = storeToRefs(store)
 const { currentAccountId } = storeToRefs(useAccountStore())
@@ -24,6 +26,7 @@ const tab = ref<Section>('celebration')
 const rulesOpen = ref(false)
 const answering = ref(false)
 const questionIndex = ref(0)
+const isPhaseTwo = computed(() => props.phase === 'muge2')
 const disabled = computed(() => busy.value || needsRefresh.value || !state.value?.active)
 
 const period = computed(() => {
@@ -37,8 +40,23 @@ const period = computed(() => {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
   }
   const days = Math.round((day(s.endTime) - day(s.serverTime)) / 86_400_000)
-  const badge = !s.active || days < 0 ? '已结束' : days === 0 ? '今天结束' : `还剩 ${days} 天`
-  return { text: `${format(s.startTime)} – ${format(s.endTime)}`, badge, ended: badge === '已结束' }
+  // 牧歌的结束时间是服务端填的远期占位（2099 年），按长期活动展示：
+  // 只显示开始日期，结束日期没有参考价值，不显示剩余天数。
+  const longTerm = s.endTime - s.serverTime > 365 * 86_400_000
+  const badge = !s.active || days < 0 ? '已结束' : longTerm ? '长期活动' : days === 0 ? '今天结束' : `还剩 ${days} 天`
+  const text = longTerm ? `${format(s.startTime)} 起` : `${format(s.startTime)} – ${format(s.endTime)}`
+  return { text, badge, ended: badge === '已结束' }
+})
+
+/**
+ * 牧歌初启的进度数据服务端当前没有下发（活动组只返回 UI 外壳，children 为空），
+ * 此时页面退化为「活动说明 + 状态」的只读视图，不展示进度条，也不提供领取按钮。
+ */
+const readOnly = computed(() => {
+  const s = state.value
+  if (!s)
+    return false
+  return !s.celebration && !s.friends && !s.handbook && !s.personality
 })
 
 function claimable(tiers: MugeTier[] = []) {
@@ -46,6 +64,14 @@ function claimable(tiers: MugeTier[] = []) {
 }
 const sections = computed(() => {
   const s = state.value
+  // 只读模式下没有进度可展示，不铺页签，直接给活动说明。
+  if (readOnly.value)
+    return []
+  if (isPhaseTwo.value) {
+    return [
+      { key: 'handbook' as const, label: '成长手册', icon: 'i-carbon-notebook', dot: !!s?.handbook && (claimable(s.handbook.tiers) > 0 || s.handbook.tasks.some(task => task.status === 2)) },
+    ]
+  }
   return [
     { key: 'celebration' as const, label: '兴牧庆典', icon: 'i-carbon-trophy', dot: claimable(s?.celebration?.tiers) > 0 },
     { key: 'friends' as const, label: '牧友同行', icon: 'i-carbon-user-multiple', dot: claimable(s?.friends?.tiers) > 0 },
@@ -70,6 +96,8 @@ function tierTone(status: number): { tone: Tone, text: string } {
 /** 兴牧庆典与牧友同行结构相同：一个累计值 + 若干档位。 */
 const tierSection = computed(() => {
   const s = state.value
+  if (isPhaseTwo.value)
+    return null
   if (tab.value === 'celebration' && s?.celebration)
     return { label: '全服累计饲养', unit: '只', value: s.celebration.total, tiers: s.celebration.tiers, action: 'claimCelebration' as MugeAction, note: '全服饲养数量达到档位后，所有玩家都可领取' }
   if (tab.value === 'friends' && s?.friends)
@@ -155,8 +183,21 @@ const rules = computed(() => {
 watch(currentAccountId, () => {
   answering.value = false
   questionIndex.value = 0
-  void store.request()
+  void load()
 }, { immediate: true })
+
+/** 切换期数后重新拉取：二期只有成长手册，页签随之回到手册。 */
+async function load() {
+  tab.value = isPhaseTwo.value ? 'handbook' : 'celebration'
+  const changed = await store.setPhase(props.phase)
+  // 期数没变时（首次进入或手动刷新）仍需拉一次数据。
+  if (!changed)
+    await store.request()
+}
+
+watch(() => props.phase, () => {
+  void load()
+})
 </script>
 
 <template>
@@ -171,7 +212,7 @@ watch(currentAccountId, () => {
         </NButton>
         <img src="/activity-assets/muge/icon.png" alt="" width="32" height="32" class="muge-head__icon">
         <div class="muge-head__text min-w-0">
-          <h1>牧歌初启</h1>
+          <h1>{{ isPhaseTwo ? '牧歌初启 · 第二期' : '牧歌初启' }}</h1>
           <p v-if="period">
             <span class="i-carbon-calendar" aria-hidden="true" />{{ period.text }}
             <span class="muge-head__badge" :class="{ 'is-ended': period.ended }">{{ period.badge }}</span>
@@ -193,7 +234,7 @@ watch(currentAccountId, () => {
       </div>
     </header>
 
-    <NTabs v-model:value="tab" type="line" class="muge-tabs" aria-label="牧歌初启玩法">
+    <NTabs v-if="sections.length" v-model:value="tab" type="line" class="muge-tabs" aria-label="牧歌初启玩法">
       <NTab v-for="section in sections" :key="section.key" :name="section.key">
         <span class="muge-tab"><span :class="section.icon" aria-hidden="true" />{{ section.label }}<i v-if="section.dot" class="muge-tab__dot" aria-label="有可领取奖励" /></span>
       </NTab>
@@ -216,8 +257,34 @@ watch(currentAccountId, () => {
           <span class="i-carbon-time" aria-hidden="true" />活动尚未开始或已经结束，奖励暂不可领取
         </p>
 
+        <!-- 只读视图：服务端未下发牧歌进度时，只展示活动说明与状态，不伪造进度 -->
+        <template v-if="readOnly">
+          <section class="muge-card muge-readonly">
+            <header class="muge-readonly__head">
+              <span class="i-carbon-information" aria-hidden="true" />
+              <div>
+                <h3>{{ isPhaseTwo ? '成长手册' : '牧歌初启' }}</h3>
+                <p>活动已开放，游戏侧暂未把本活动的任务进度同步到助手，当前只展示活动说明。</p>
+              </div>
+            </header>
+            <div v-if="rules.length" class="muge-rules">
+              <p v-for="(line, index) in rules" :key="index" :class="{ 'is-heading': line.heading }">
+                {{ line.text }}
+              </p>
+            </div>
+            <p v-else class="muge-rules__empty">
+              暂无活动说明
+            </p>
+            <footer class="muge-readonly__foot">
+              <NButton secondary @click="rulesOpen = true">
+                查看完整活动说明
+              </NButton>
+            </footer>
+          </section>
+        </template>
+
         <!-- 兴牧庆典 / 牧友同行 -->
-        <template v-if="tierSection">
+        <template v-else-if="tierSection">
           <section class="muge-card muge-bar">
             <div class="muge-bar__value">
               <span>{{ tierSection.label }}</span>
@@ -399,7 +466,7 @@ watch(currentAccountId, () => {
       </template>
     </div>
 
-    <ActivityRulesDialog :open="rulesOpen" title="牧歌初启 · 活动说明" @close="rulesOpen = false">
+    <ActivityRulesDialog :open="rulesOpen" :title="isPhaseTwo ? '牧歌初启 · 第二期 · 活动说明' : '牧歌初启 · 活动说明'" @close="rulesOpen = false">
       <div v-if="rules.length" class="muge-rules">
         <p v-for="(line, index) in rules" :key="index" :class="{ 'is-heading': line.heading }">
           {{ line.text }}
@@ -1002,6 +1069,45 @@ details:not([open]) > .muge-section__head > i {
 .muge-result__actions {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 只读视图：活动说明直接铺在卡片里。 */
+.muge-readonly {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+}
+
+.muge-readonly__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.muge-readonly__head > span {
+  margin-top: 2px;
+  flex: none;
+  color: var(--ui-primary);
+  font-size: 18px;
+}
+
+.muge-readonly__head h3 {
+  color: var(--ui-ink);
+  font-size: 15px;
+  font-weight: var(--fw-650);
+}
+
+.muge-readonly__head p {
+  margin-top: 4px;
+  color: var(--ui-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.muge-readonly__foot {
+  display: flex;
   gap: 8px;
 }
 

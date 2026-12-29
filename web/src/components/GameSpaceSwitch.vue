@@ -9,6 +9,7 @@ import { getSpaceMenu } from '@/router/menu'
 import { useAccountStore } from '@/stores/account'
 import { useAppStore } from '@/stores/app'
 import { useRanchStore } from '@/stores/ranch'
+import { useRestaurantStore } from '@/stores/restaurant'
 
 // 给目标页一次短暂的读取机会，较慢的请求继续使用页面自身的加载状态。
 const MIN_HOLD_MS = 320
@@ -18,9 +19,11 @@ const route = useRoute()
 const router = useRouter()
 const app = useAppStore()
 const ranch = useRanchStore()
+const restaurant = useRestaurantStore()
 const { currentAccountId } = storeToRefs(useAccountStore())
-const inRanch = computed(() => route.meta.gameSpace === 'ranch')
-const label = computed(() => inRanch.value ? '去农场' : '去牧场')
+const currentSpace = computed<GameSpace>(() => (route.meta.gameSpace as GameSpace) || 'farm')
+const nextSpace = computed<GameSpace>(() => currentSpace.value === 'farm' ? 'ranch' : currentSpace.value === 'ranch' ? 'restaurant' : 'farm')
+const label = computed(() => nextSpace.value === 'ranch' ? '去牧场' : nextSpace.value === 'restaurant' ? '去餐厅' : '去农场')
 
 const sleep = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms))
 const frame = () => new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()))
@@ -45,21 +48,26 @@ async function waitForDestination(target: GameSpace) {
     await waitUntil(() => !ranch.loading && !ranch.busy && (!!ranch.state || !!ranch.error || !currentAccountId.value), MAX_HOLD_MS)
     return
   }
+  if (target === 'restaurant') {
+    await waitUntil(() => !restaurant.loadingPage && !restaurant.busy, MAX_HOLD_MS)
+    return
+  }
   await frame()
   await frame()
 }
 
 function destinationOf(target: GameSpace) {
-  const baseName = String(route.name || 'dashboard').replace(/^ranch-/, '')
-  const targetName = `${target === 'ranch' ? 'ranch-' : ''}${baseName}`
-  const item = getSpaceMenu(target === 'ranch').find(entry => entry.name === targetName)
-  return `/${item?.path ?? (target === 'ranch' ? 'ranch' : '')}`
+  const baseName = String(route.name || 'dashboard').replace(/^ranch-/, '').replace(/^restaurant-/, '')
+  const prefix = target === 'ranch' ? 'ranch-' : target === 'restaurant' ? 'restaurant-' : ''
+  const targetName = `${prefix}${baseName}`
+  const item = getSpaceMenu(target).find(entry => entry.name === targetName) || getSpaceMenu(target)[0]
+  return `/${item?.path ?? ''}`
 }
 
 async function switchSpace() {
-  if (app.spaceSwitching || ranch.busy)
+  if (app.spaceSwitching || ranch.busy || restaurant.busy)
     return
-  const target: GameSpace = inRanch.value ? 'farm' : 'ranch'
+  const target = nextSpace.value
   const destination = destinationOf(target)
   app.spaceSwitching = true
   try {
@@ -91,9 +99,9 @@ async function switchSpace() {
 </script>
 
 <template>
-  <NButton quaternary class="game-space-switch" :disabled="app.spaceSwitching || ranch.busy" :title="label" :aria-label="label" @click="switchSpace">
+  <NButton quaternary class="game-space-switch" :disabled="app.spaceSwitching || ranch.busy || restaurant.busy" :title="label" :aria-label="label" @click="switchSpace">
     <template #icon>
-      <span class="text-xl" :class="inRanch ? 'i-carbon-sprout' : 'i-carbon-arrows-horizontal'" aria-hidden="true" />
+      <span class="text-xl" :class="currentSpace === 'ranch' ? 'i-carbon-sprout' : currentSpace === 'restaurant' ? 'i-carbon-restaurant' : 'i-carbon-arrows-horizontal'" aria-hidden="true" />
     </template>
     {{ label }}
   </NButton>

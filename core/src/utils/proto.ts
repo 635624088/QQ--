@@ -60,6 +60,7 @@ async function loadProto(): Promise<void> {
         getResourcePath('proto', 'mutantpb.proto'),
         getResourcePath('proto', 'miscpb.proto'),
         getResourcePath('proto', 'achievepb.proto'),
+        getResourcePath('proto', 'restaurantpb.proto'),
     ], { keepCase: true });
 
     // 网关
@@ -80,11 +81,16 @@ async function loadProto(): Promise<void> {
     types.PlayerSceneLoginRequest = root.lookupType('gamepb.globalscenepb.PlayerSceneLoginRequest');
     types.PlayerSceneLoginReply = root.lookupType('gamepb.globalscenepb.PlayerSceneLoginReply');
     types.GlobalSceneUnlockNotify = root.lookupType('gamepb.globalscenepb.GlobalSceneUnlockNotify');
+    types.RestaurantSceneExtData = root.lookupType('gamepb.globalscenepb.RestaurantSceneExtData');
     for (const namespace of ['animalpb', 'homesteadpb', 'ranchpb']) {
         const definitions = root.lookup(`gamepb.${namespace}`) as protobuf.Namespace;
         for (const definition of definitions.nestedArray) {
             if (definition instanceof protobufModule.Type) types[`Ranch${definition.name}`] = definition as protobuf.Type;
         }
+    }
+    const rstDefs = root.lookup('gamepb.restaurantpb') as protobuf.Namespace;
+    for (const definition of rstDefs.nestedArray) {
+        if (definition instanceof protobufModule.Type) types[`Rst${definition.name}`] = definition as protobuf.Type;
     }
 
     // 用户
@@ -270,6 +276,9 @@ async function loadProto(): Promise<void> {
     // 活动中心
     types.ActivityListRequest = root.lookupType('gamepb.activitypb.ActivityListRequest');
     types.ActivityListReply = root.lookupType('gamepb.activitypb.ActivityListReply');
+    for (const name of ['ActivityBodyTask', 'TaskInfo', 'TaskTierInfo', 'TaskClaimReq', 'TaskClaimRsp', 'TaskTierClaimReq', 'TaskTierClaimRsp', 'GrowthFundClaimReq', 'ClaimGrowthFundRsp', 'InviteGiftTierInfo', 'ActivityBodyInviteGift', 'InviteGiftClaimAllReq', 'InviteGiftClaimAllRsp', 'OperateRequest', 'OperateReply', 'MapleMarketOperateRequest']) {
+        types[name] = root.lookupType(`gamepb.activitypb.${name}`);
+    }
     types.SetSplashedRequest = root.lookupType('gamepb.activitypb.SetSplashedRequest');
     types.SetSplashedReply = root.lookupType('gamepb.activitypb.SetSplashedReply');
     types.GetGroupRequest = root.lookupType('gamepb.activitypb.GetGroupRequest');

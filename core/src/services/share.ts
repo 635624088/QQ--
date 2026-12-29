@@ -3,7 +3,7 @@ export {};
  * 每日分享礼包
  */
 
-const { sendMsgAsync, sendMsgNoReply } = require('../utils/network');
+const { sendMsgAsync } = require('../utils/network');
 const { types } = require('../utils/proto');
 const { log, getSystemDateKey } = require('../utils/utils');
 
@@ -39,29 +39,33 @@ async function getInviteInfo(): Promise<any> {
     return types.GetInviteInfoReply.decode(replyBody);
 }
 
-async function reportShare(): Promise<void> {
+async function reportShareById(shareId: number, docId: number = 0): Promise<any> {
     const body: Uint8Array = types.ReportShareRequest.encode(types.ReportShareRequest.create({
-        field_1: 1,
-        field_4: 42,
+        share_id: shareId,
+        doc_id: docId,
     })).finish();
     const { body: replyBody } = await sendMsgAsync('gamepb.sharepb.ShareService', 'ReportShare', body);
-    types.ReportShareReply.decode(replyBody);
+    return types.ReportShareReply.decode(replyBody);
 }
 
-async function claimShareReward(): Promise<any> {
+async function claimShareRewardById(shareId: number): Promise<any> {
     const body: Uint8Array = types.ClaimShareRewardRequest.encode(types.ClaimShareRewardRequest.create({
-        field_1: true,
+        share_id: shareId,
     })).finish();
     const { body: replyBody } = await sendMsgAsync('gamepb.sharepb.ShareService', 'ClaimShareReward', body);
     return types.ClaimShareRewardReply.decode(replyBody);
 }
 
-async function reportActivityShare(source: number, scene: number): Promise<void> {
-    const body: Uint8Array = types.ReportShareRequest.encode(types.ReportShareRequest.create({
-        field_1: source,
-        field_4: scene,
-    })).finish();
-    await sendMsgNoReply('gamepb.sharepb.ShareService', 'ReportShare', body);
+async function reportShare(): Promise<void> {
+    await reportShareById(1, 42);
+}
+
+async function claimShareReward(): Promise<any> {
+    return claimShareRewardById(1);
+}
+
+async function reportActivityShare(source: number, scene: number): Promise<any> {
+    return reportShareById(source, scene);
 }
 
 async function checkDailyShareStatus(force: boolean = false): Promise<boolean> {
@@ -86,7 +90,7 @@ async function checkDailyShareStatus(force: boolean = false): Promise<boolean> {
 
         await reportShare();
         const claimReply: any = await claimShareReward();
-        const items: any[] = Array.isArray(claimReply?.items) ? claimReply.items : [];
+        const items: any[] = Array.isArray(claimReply?.rewards) ? claimReply.rewards : Array.isArray(claimReply?.items) ? claimReply.items : [];
         claimedDateKey = checkedDateKey;
         lastClaimAt = Date.now();
         log('分享', `分享礼包领取成功${items.length > 0 ? `，获得 ${items.length} 种物品` : ''}`, {
@@ -122,8 +126,11 @@ async function checkDailyShareStatus(force: boolean = false): Promise<boolean> {
 }
 
 module.exports = {
+    checkCanShare,
     checkDailyShareStatus,
     reportActivityShare,
+    reportShareById,
+    claimShareRewardById,
     getInviteInfo,
     getShareDailyState: () => ({
         key: DAILY_KEY,

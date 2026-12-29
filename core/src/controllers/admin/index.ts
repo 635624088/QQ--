@@ -20,6 +20,7 @@ const { mountFarmRoutes } = require('./farm-routes');
 const { mountFriendRoutes } = require('./friend-routes');
 const { mountActivityCenterRoutes } = require('./activity-center-routes');
 const { mountCommerceRoutes } = require('./commerce-routes');
+const { mountRestaurantRoutes } = require('./restaurant-routes');
 const { mountSystemUpdateRoutes } = require('./system-update-routes');
 const { mountLicenseRoutes } = require('./license-routes');
 const { createLicenseGuard } = require('./license-guard');
@@ -165,6 +166,7 @@ function startAdminServer(dataProvider: any): void {
     mountAccountRoutes(app, ctx);
     mountActivityCenterRoutes(app, ctx);
     mountCommerceRoutes(app, ctx);
+    mountRestaurantRoutes(app, ctx);
     mountSystemUpdateRoutes(app, ctx);
 
     // SPA fallback

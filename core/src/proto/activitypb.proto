@@ -6,6 +6,7 @@ import "corepb.proto";
 import "autumn-activities.proto";
 import "milk-tea.proto";
 import "pet-diary.proto";
+import "maple-market.proto";
 
 message ActivityContent {
     int64 activity_id = 1;
@@ -122,7 +123,54 @@ message WeatherResearchData {
     WeatherResearchTrack track = 1;
 }
 
+message FriendRecallTier {
+    int64 tier_id = 1;
+    int64 threshold = 2;
+    ActivityItem reward = 3;
+}
+
+message FriendRecallRecord {
+    int64 key = 1;
+    bytes value = 2;
+}
+
+// 邀友兑好礼（2026121600）好友召回/邀请进度，字段号据 2026-12-18 实机 GetGroup 回包。
+message ActivityBodyFriendRecall {
+    int64 invited = 1;
+    repeated FriendRecallTier tiers = 2;
+    repeated FriendRecallRecord records = 3;
+}
+
+message FriendRecallShopStock {
+    int64 slot = 1;
+    int64 time = 2;
+    int64 stock = 3;
+}
+
+message FriendRecallShopGoods {
+    int64 goods_id = 1;
+    int64 unlock_time = 4;
+    string name = 5;
+    int64 item_id = 6;
+    int64 cost_item_id = 7;
+    int64 cost_count = 8;
+    int64 field_9 = 9;
+    int64 field_10 = 10;
+    repeated FriendRecallShopStock stocks = 11;
+    int64 sort_order = 12;
+}
+
+// 邀友兑好礼实物兑换列表（2026121603，type 35），字段号据实机 GetGroup 回包。
+message ActivityBodyFriendRecallShop {
+    repeated FriendRecallShopGoods goods = 1;
+}
+
 message ActivityData {
+    ActivityBodyTask task = 124;
+    ActivityBodyInviteGift invite_gift = 131;
+    ActivityBodyFriendRecall friend_recall = 109;
+    ActivityBodyFriendRecallShop friend_recall_shop = 132;
+    ActivityBodyMapleMarket maple_market = 130;
     ActivityBodyMilkTea milk_tea = 121;
     ActivityBodyGrowthFund growth_fund = 122;
     ActivityBodyWishSign wish_sign = 119;
@@ -193,6 +241,77 @@ message ActivityWindow {
     string name = 2;
     int64 begin_time = 3;
     int64 end_time = 4;
+}
+
+
+// ============ 通用活动任务（开业大吉等） ============
+message TaskInfo {
+    int64 task_id = 1;
+    int64 progress = 2;
+    int64 target = 3;
+    int32 status = 4;
+    repeated corepb.Item reward = 5;
+    string desc = 6;
+    int64 unlock_day = 7;
+}
+message TaskTierInfo {
+    int64 tier_id = 1;
+    int64 threshold = 2;
+    repeated corepb.Item reward = 3;
+    int32 status = 4;
+}
+message ActivityBodyTask {
+    repeated TaskInfo tasks = 1;
+    int64 tier_points = 2;
+    repeated TaskTierInfo tiers = 3;
+}
+message TaskClaimReq { int64 task_id = 1; }
+message TaskClaimRsp {
+    repeated int64 claimed_task_ids = 1;
+    repeated corepb.Item awards = 2;
+}
+message TaskTierClaimReq { int64 tier_id = 1; }
+message TaskTierClaimRsp {
+    repeated int64 claimed_tier_ids = 1;
+    repeated corepb.Item awards = 2;
+}
+
+message InviteGiftTierInfo {
+    int64 tier_id = 1;
+    int64 required_invites = 2;
+    repeated corepb.Item reward = 3;
+    int32 status = 4;
+    int64 progress = 5;
+}
+message ActivityBodyInviteGift {
+    int64 valid_invites = 1;
+    repeated InviteGiftTierInfo tiers = 2;
+}
+message InviteGiftClaimAllReq { repeated int64 tier_ids = 1; }
+message InviteGiftClaimAllRsp {
+    repeated int64 claimed_tier_ids = 1;
+    repeated corepb.Item awards = 2;
+}
+
+message GrowthFundClaimReq {
+    int32 tier_id = 1;
+}
+message OperateRequest {
+    int64 id = 1;
+    int64 cmd = 2;
+    TaskClaimReq task_claim = 182;
+    TaskTierClaimReq task_tier_claim = 183;
+    GrowthFundClaimReq growth_fund_claim = 200;
+    InviteGiftClaimAllReq invite_gift_claim_all = 210;
+}
+message OperateReply {
+    int64 id = 1;
+    int64 cmd = 2;
+    ActivityData activity = 3;
+    TaskClaimRsp task_claim = 182;
+    TaskTierClaimRsp task_tier_claim = 183;
+    ClaimGrowthFundRsp growth_fund_claim = 176;
+    InviteGiftClaimAllRsp invite_gift_claim_all = 210;
 }
 
 message ActivityListRequest { int32 game_scene_id = 1; }
@@ -453,6 +572,14 @@ message QixiBridgeRewardResult {
 }
 
 message ActivityOperateReply {
+    MapleMarketClaimSeedRsp maple_market_claim_seed = 191;
+    MapleMarketGetShopRsp maple_market_get_shop = 192;
+    MapleMarketSellRsp maple_market_sell = 193;
+    MapleMarketGetPurchaseLogRsp maple_market_get_purchase_log = 195;
+    MapleMarketExchangeRsp maple_market_exchange = 196;
+    MapleMarketGetGoodsListRsp maple_market_get_goods_list = 197;
+    MapleMarketShareBoostRsp maple_market_share_boost = 198;
+    MapleMarketClaimCommissionRsp maple_market_claim_commission = 199;
     MilkTeaCreateShopRsp milk_tea_create_shop = 158;
     MilkTeaRenameShopRsp milk_tea_rename_shop = 159;
     MilkTeaGetShopRsp milk_tea_get_shop = 160;

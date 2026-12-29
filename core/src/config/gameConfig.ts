@@ -485,6 +485,16 @@ function getShopGoodsById(goodsId: number) {
     return shopGoodsMap.get(goodsId);
 }
 
+function getShopGoodsByItemId(itemId: number, shopId?: number) {
+    const wanted = Number(itemId) || 0;
+    for (const goods of shopGoodsMap.values()) {
+        if (Number(goods?.item_id) !== wanted) continue;
+        if (shopId !== undefined && Number(goods?.shop_id) !== Number(shopId)) continue;
+        return goods;
+    }
+    return undefined;
+}
+
 /**
  * 解析 sells 字段，格式为 "货币ID:价格" 或 "货币ID1:价格1;货币ID2:价格2"
  * 返回 [{ currencyId, price }, ...]
@@ -750,6 +760,7 @@ module.exports = {
     getPlantByFruitId,
     getItemById,
     getShopGoodsById,
+    getShopGoodsByItemId,
     getItemImageById,
     getSeedPrice,
     getFruitPrice,

@@ -7,6 +7,8 @@ import { mountQingMeiActivityRoutes } from './qingmei-routes';
 import { mountQixiActivityRoutes } from './qixi-routes';
 import { mountStellarActivityRoutes } from './stellar-routes';
 import { mountWeatherActivityRoutes } from './weather-routes';
+import { mountWinterActivityRoutes } from './winter-routes';
+import { mountNewActivityRoutes } from './new-activity-routes';
 import { mountPetDiaryRoutes } from './pet-diary-routes';
 
 function mountActivityCenterRoutes(app: Application, ctx: AdminContext): void {
@@ -18,6 +20,8 @@ function mountActivityCenterRoutes(app: Application, ctx: AdminContext): void {
     mountCharityActivityRoutes(routes);
     mountWeatherActivityRoutes(routes);
     mountPetDiaryRoutes(routes);
+    mountWinterActivityRoutes(routes);
+    mountNewActivityRoutes(routes);
 }
 
 module.exports = { mountActivityCenterRoutes };

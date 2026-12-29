@@ -6,9 +6,13 @@ import { useToastStore } from '@/stores/toast'
 
 export interface MugeReward { id: number, count: number, name: string, image: string }
 export interface MugeTier { id: string, threshold: number, status: number, rewards: MugeReward[] }
+export type MugePhase = 'muge' | 'muge2'
 export interface MugeState {
   activityId: string
+  phase?: MugePhase
   title: string
+  /** 游戏侧 UI 配置标识（一期 MugeMainUI / 二期 MugeHandBookUI）。 */
+  uid?: string
   serverTime: number
   startTime: number
   endTime: number
@@ -30,6 +34,7 @@ export const useMugeStore = defineStore('muge', () => {
   const busy = ref(false)
   const error = ref('')
   const needsRefresh = ref(false)
+  const phase = ref<MugePhase>('muge')
   let sequence = 0
 
   watch(() => account.currentAccountId, () => {
@@ -48,7 +53,8 @@ export const useMugeStore = defineStore('muge', () => {
     busy.value = true
     error.value = ''
     try {
-      const url = `/api/activities/muge${action ? `/${action}` : ''}`
+      const query = phase.value === 'muge' ? '' : `?phase=${phase.value}`
+      const url = `/api/activities/muge${action ? `/${action}` : ''}${query}`
       const options = { headers: { 'x-account-id': id }, skipErrorToast: true } as any
       const response = action ? await api.post(url, input, options) : await api.get(url, options)
       if (version !== sequence)
@@ -78,5 +84,20 @@ export const useMugeStore = defineStore('muge', () => {
         busy.value = false
     }
   }
-  return { state, busy, error, needsRefresh, request }
+  /**
+   * 切换期数（一期 / 二期）。
+   * 返回 true 表示期数确实变了（数据已重新拉取），false 表示期数未变。
+   */
+  async function setPhase(next: MugePhase) {
+    if (phase.value === next)
+      return false
+    phase.value = next
+    state.value = null
+    needsRefresh.value = false
+    error.value = ''
+    await request()
+    return true
+  }
+
+  return { state, busy, error, needsRefresh, phase, setPhase, request }
 })

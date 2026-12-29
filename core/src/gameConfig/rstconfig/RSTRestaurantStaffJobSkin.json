@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "name": "厨师",
+    "skin_name": "chef"
+  },
+  {
+    "id": 2,
+    "name": "服务员",
+    "skin_name": "waiter"
+  },
+  {
+    "id": 3,
+    "name": "保安",
+    "skin_name": "guard"
+  }
+]

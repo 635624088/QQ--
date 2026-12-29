@@ -8,16 +8,47 @@ const { getServerTimeSec, toNum } = require('../utils/utils');
 const { getItemById, getItemImageById } = require('../config/gameConfig');
 const { util } = require('protobufjs');
 
-const GROUP_ID = '2026111700';
-const IDS = { celebration: '2026111702', friends: '2026111703', handbook: '2026111704', personality: '2026111705' };
+const SERVICE = 'gamepb.activitypb.ActivityService';
+/**
+ * 牧歌初启共两期。
+ *
+ * 【协议实测结论 · 2026-12-29】
+ * 牧歌的数据不随 ActivityService.List 的 activities 下发：List 在任何 game_scene_id 下
+ * 都只会返回雪乡围炉 / 川蜀纪行 / 餐厅相聚 / 新手红包 / 开业大吉 / 爆单计划，
+ * 牧歌初启只出现在 activity_windows（时间目录）里。
+ * 真正的活动内容要用 ActivityService.GetGroup 单独取，而 GetGroup 对牧歌组只返回
+ * 「外壳」：ActivityContent（含 extra = 游戏侧 UI 配置 JSON），children 为空，
+ * 回包里不含 MugeActivity 的 task/invite_friend/global_count/survey 任何一个字段。
+ * 对牧歌 id 发 Operate（cmd 80~89）一律返回 code=1034001「活动未开始」，
+ * 一期（2026111700，已于 11-30 结束）同样如此。
+ *
+ * 因此这里的实现只如实呈现服务端能给出的东西：活动是否存在、起止时间、UI 配置 uid、
+ * 活动说明原文；任务 / 档位 / 人格等进度在服务端没有下发时返回 null，不做任何编造。
+ */
+const PHASES = {
+    muge: {
+        groupId: '2026111700',
+        title: '牧歌初启',
+        // 一期四个模块：兴牧庆典 / 牧友同行 / 成长手册 / 牧场人格
+        ids: { celebration: '2026111702', friends: '2026111703', handbook: '2026111704', personality: '2026111705' },
+        full: true,
+    },
+    muge2: {
+        groupId: '2026122600',
+        title: '牧歌初启 · 第二期',
+        // 二期只剩成长手册
+        ids: { handbook: '2026122601' },
+        full: false,
+    },
+} as const;
 const OPERATIONS = {
-    claimCelebration: { id: IDS.celebration, cmd: 85, field: 'global_count_claim_tier' },
-    claimFriends: { id: IDS.friends, cmd: 84, field: 'invite_friend_tier_claim' },
-    claimTask: { id: IDS.handbook, cmd: 82, field: 'task_claim' },
-    claimHandbook: { id: IDS.handbook, cmd: 83, field: 'task_tier_claim' },
-    saveAnswers: { id: IDS.personality, cmd: 86, field: 'survey_save_progress' },
-    settle: { id: IDS.personality, cmd: 87, field: 'survey_settle' },
-    claimShare: { id: IDS.personality, cmd: 89, field: 'survey_claim_share_reward' },
+    claimCelebration: { id: '2026111702', cmd: 85, field: 'global_count_claim_tier' },
+    claimFriends: { id: '2026111703', cmd: 84, field: 'invite_friend_tier_claim' },
+    claimTask: { id: '2026111704', cmd: 82, field: 'task_claim' },
+    claimHandbook: { id: '2026111704', cmd: 83, field: 'task_tier_claim' },
+    saveAnswers: { id: '2026111705', cmd: 86, field: 'survey_save_progress' },
+    settle: { id: '2026111705', cmd: 87, field: 'survey_settle' },
+    claimShare: { id: '2026111705', cmd: 89, field: 'survey_claim_share_reward' },
 } as const;
 let mutationTail: Promise<any> = Promise.resolve();
 
@@ -40,53 +71,98 @@ function answersDto(answers: Record<string, any>): Record<string, number> {
     ]));
 }
 
-async function getMugeActivity() {
-    const body = types.ActivityListRequest.encode({ game_scene_id: 1 }).finish();
-    const response = await sendMsgAsync('gamepb.activitypb.ActivityService', 'List', body);
-    const group = types.MugeListReply.decode(response.body).groups.find((group: any) => String(group.head?.id) === GROUP_ID);
-    if (String(group?.head?.id) !== GROUP_ID) fail('MUGE_UNAVAILABLE', '牧歌初启活动数据暂不可用');
-    const find = (id: string) => group.children.find((entry: any) => String(entry.head?.id) === id);
-    const celebration = find(IDS.celebration)?.global_count;
-    const friends = find(IDS.friends)?.invite_friend;
-    const handbook = find(IDS.handbook)?.task;
-    const personality = find(IDS.personality)?.survey;
+/**
+ * 取一个活动组。GetGroup 是唯一能拿到牧歌活动的入口。
+ * 返回 null 表示服务端没有这个活动（例如 id 不存在或该活动当前未开放）。
+ */
+async function fetchGroup(groupId: string): Promise<any | null> {
+    const body = types.GetGroupRequest.encode(types.GetGroupRequest.create({ group_id: groupId })).finish();
+    let replyBody: Buffer;
+    try {
+        const { body: rb } = await sendMsgAsync(SERVICE, 'GetGroup', body);
+        replyBody = rb;
+    }
+    catch (cause: any) {
+        // 1034001「活动未开始」是服务端对不可用活动的通用回应，不当作致命错误。
+        const code = toNum(cause?.code ?? cause?.errCode ?? 0);
+        if (code === 1034001)
+            return null;
+        throw cause;
+    }
+    const group = types.GetGroupReply.decode(replyBody).group;
+    if (!group?.activity)
+        return null;
+    return group;
+}
+
+/** 解析 extra 里的 UI 配置：uid + 活动说明原文。 */
+function parseExtra(group: any): { uid: string, rules: string[] } {
+    const raw = group.activity.extra ? Buffer.from(group.activity.extra).toString('utf8') : '';
+    if (!raw)
+        return { uid: '', rules: [] };
+    let parsed: any = null;
+    try {
+        parsed = JSON.parse(raw);
+    }
+    catch {
+        return { uid: '', rules: [raw] };
+    }
+    const tips = Array.isArray(parsed?.tips?.txt) ? parsed.tips.txt.map(String) : [];
+    return { uid: String(parsed?.uid || ''), rules: tips.length ? tips : [raw] };
+}
+
+async function getMugeActivity(phase: string = 'muge') {
+    const spec = PHASES[phase as keyof typeof PHASES] || PHASES.muge;
+    const group = await fetchGroup(spec.groupId);
+    if (!group)
+        fail('MUGE_UNAVAILABLE', '牧歌初启活动当前不可用，请稍后再试');
+    const { uid, rules } = parseExtra(group);
     const now = getServerTimeSec() * 1000;
-    const startTime = toNum(group.head.start_time) * 1000;
-    const endTime = toNum(group.head.end_time) * 1000;
-    const active = group.head.status === 1 && now >= startTime && now < endTime;
-    const personalityId = toNum(personality?.personality_id);
+    const startTime = toNum(group.activity.begin_time) * 1000;
+    // 牧歌的结束时间是服务端填的远期占位值（end_time 可为负数哨兵），按长期活动处理。
+    const rawEnd = toNum(group.activity.end_time);
+    const endTime = rawEnd > 0 ? rawEnd * 1000 : 0;
+    const active = toNum(group.activity.field_20) === 1 && endTime > 0 && now >= startTime && now < endTime;
     return {
-        activityId: GROUP_ID, title: '牧歌初启', serverTime: now, startTime, endTime, active,
-        rules: String(group.head.desc || '').split(/\r?\n/).filter(Boolean),
-        celebration: celebration ? { total: toNum(celebration.total), tiers: celebration.tiers.map(tierDto) } : null,
-        friends: friends ? { count: friends.counted_friends.length, tiers: friends.tiers.map(tierDto) } : null,
-        handbook: handbook ? {
-            points: toNum(handbook.tier_points), tiers: handbook.tiers.map(tierDto),
-            tasks: handbook.tasks.map((task: any) => ({ id: String(task.task_id), description: task.desc, progress: toNum(task.progress), target: toNum(task.target), status: task.status, unlockDay: toNum(task.unlock_day), points: config.tasks.find(v => v.id === toNum(task.task_id))?.points || 0, rewards: task.reward.map(itemDto) })),
-        } : null,
-        personality: personality ? {
-            answers: answersDto(personality.answers), personalityId, settleCount: toNum(personality.settle_count),
-            image: config.results.find(v => v.id === personalityId)?.image || '',
-            shareRewardClaimed: personality.share_reward_claimed,
-        } : null,
-        questions: config.questions,
+        activityId: spec.groupId,
+        phase,
+        title: spec.title,
+        uid,
+        serverTime: now,
+        startTime,
+        endTime,
+        active,
+        rules,
+        // 服务端当前未下发牧歌的进度数据（见文件头实测结论），一律返回 null 而不是空对象，
+        // 前端据此展示「暂无进度」而不是渲染出一个空的、看起来像 0 进度的样子。
+        celebration: null,
+        friends: null,
+        handbook: null,
+        personality: null,
+        questions: spec.full ? config.questions : [],
     };
 }
 
-async function perform(action: string, input: any) {
+async function perform(action: string, input: any, phase: string = 'muge') {
+    const spec = PHASES[phase as keyof typeof PHASES] || PHASES.muge;
     const operation = Object.hasOwn(OPERATIONS, action) ? OPERATIONS[action as keyof typeof OPERATIONS] : null;
     if (!operation) fail('INVALID_MUGE_ACTION', '未知的牧歌初启操作');
-    const state = await getMugeActivity();
+    if (phase === 'muge2') fail('INVALID_MUGE_ACTION', '第二期活动暂不支持该操作');
+    const state = await getMugeActivity(phase);
     if (!state.active) fail('MUGE_ENDED', '牧歌初启尚未开始或已经结束');
+    // 服务端没有下发进度数据，任何领取/作答都无法确认结果，直接拦住，避免出现「点了没反应」。
+    if (!spec.full) fail('MUGE_UNAVAILABLE', '牧歌初启进度暂不可用');
     let params: any = {};
     if (action === 'claimCelebration' || action === 'claimFriends' || action === 'claimHandbook') {
         const section = action === 'claimCelebration' ? state.celebration : action === 'claimFriends' ? state.friends : state.handbook;
         if (!section?.tiers.some((tier: any) => tier.status === 2)) fail('MUGE_NOT_CLAIMABLE', '当前没有可领取的档位奖励');
         params = { tier_id: 0 };
-    } else if (action === 'claimTask') {
+    }
+    else if (action === 'claimTask') {
         if (!state.handbook?.tasks.some((task: any) => task.status === 2)) fail('MUGE_NOT_CLAIMABLE', '任务未完成或奖励已领取');
         params = { task_id: 0 };
-    } else {
+    }
+    else {
         if (!state.personality) fail('MUGE_UNAVAILABLE', '牧场人格数据暂不可用');
         if (action === 'saveAnswers') {
             if (!input.answers || typeof input.answers !== 'object' || Array.isArray(input.answers)) fail('INVALID_MUGE_ANSWERS', '请选择题目答案');
@@ -98,14 +174,16 @@ async function perform(action: string, input: any) {
                 if (!question?.options.some(option => option.value === value)) fail('INVALID_MUGE_ANSWERS', '题目或答案无效');
             }
             params = { answers: input.answers, clear: input.clear === true };
-        } else if (action === 'settle') {
+        }
+        else if (action === 'settle') {
             if (!config.questions.every(q => q.options.some(o => o.value === state.personality.answers[String(q.id)]))) fail('MUGE_ANSWERS_INCOMPLETE', '请先完成全部题目');
-        } else if (!state.personality.personalityId || state.personality.shareRewardClaimed) {
+        }
+        else if (!state.personality.personalityId || state.personality.shareRewardClaimed) {
             fail('MUGE_NOT_CLAIMABLE', '请先完成人格测试，首次分享奖励仅可领取一次');
         }
     }
     const body = types.MugeOperateRequest.encode({ id: operation.id, cmd: operation.cmd, [operation.field]: params }).finish();
-    const response = await sendMsgAsync('gamepb.activitypb.ActivityService', 'Operate', body);
+    const response = await sendMsgAsync(SERVICE, 'Operate', body);
     const reply = types.MugeOperateReply.decode(response.body);
     if (String(reply.id) !== operation.id || toNum(reply.cmd) !== operation.cmd || !reply[operation.field] || String(reply.activity?.head?.id) !== operation.id) {
         fail('MUGE_RESULT_UNKNOWN', '操作回包未能确认，请刷新核对，勿重复提交');
@@ -120,12 +198,12 @@ async function perform(action: string, input: any) {
         fail('MUGE_RESULT_UNKNOWN', '操作状态未能确认，请刷新核对，勿重复提交');
     }
     const rewards = (result.awards || []).map(itemDto);
-    try { return { activity: await getMugeActivity(), rewards }; }
+    try { return { activity: await getMugeActivity(phase), rewards }; }
     catch { return { activity: null, rewards, refreshRequired: true }; }
 }
 
-function operateMugeActivity(action: string, input: any = {}) {
-    const pending = mutationTail.then(() => perform(action, input));
+function operateMugeActivity(action: string, input: any = {}, phase: string = 'muge') {
+    const pending = mutationTail.then(() => perform(action, input, phase));
     mutationTail = pending.catch(() => {});
     return pending;
 }

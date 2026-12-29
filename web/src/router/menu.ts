@@ -6,7 +6,7 @@ export interface MenuItem {
   component: () => Promise<any>
   meta?: {
     fullBleed?: boolean
-    gameSpace?: 'ranch'
+    gameSpace?: 'ranch' | 'restaurant'
     ranchSection?: 'personal' | 'illustrated' | 'mall' | 'friends' | 'activity'
   }
 }
@@ -88,7 +88,22 @@ export const ranchMenuRoutes: MenuItem[] = [
   { path: 'ranch/settings', name: 'ranch-Settings', label: '设置', icon: 'i-carbon-settings', component: () => import('@/views/Settings.vue'), meta: { gameSpace: 'ranch' } },
 ]
 
-export const allMenuRoutes = [...menuRoutes, ...ranchMenuRoutes]
-export function getSpaceMenu(inRanch: boolean) {
-  return inRanch ? ranchMenuRoutes : menuRoutes
+export const restaurantMenuRoutes: MenuItem[] = [
+  { path: 'restaurant', name: 'restaurant-dashboard', label: '概览', icon: 'i-carbon-dashboard', component: () => import('@/components/restaurant/RestaurantOverviewPanel.vue'), meta: { gameSpace: 'restaurant' } },
+  { path: 'restaurant/tasks', name: 'restaurant-tasks', label: '任务', icon: 'i-carbon-task', component: () => import('@/components/restaurant/RestaurantTasksPanel.vue'), meta: { gameSpace: 'restaurant' } },
+  { path: 'restaurant/recipes', name: 'restaurant-recipes', label: '菜谱', icon: 'i-carbon-book', component: () => import('@/components/restaurant/RestaurantRecipesPanel.vue'), meta: { gameSpace: 'restaurant' } },
+  { path: 'restaurant/staff', name: 'restaurant-staff', label: '工作', icon: 'i-carbon-user-multiple', component: () => import('@/components/restaurant/RestaurantStaffPanel.vue'), meta: { gameSpace: 'restaurant' } },
+  { path: 'restaurant/build', name: 'restaurant-build', label: '装修', icon: 'i-carbon-building', component: () => import('@/components/restaurant/RestaurantBuildPanel.vue'), meta: { gameSpace: 'restaurant' } },
+  { path: 'restaurant/study', name: 'restaurant-study', label: '好友', icon: 'i-carbon-education', component: () => import('@/components/restaurant/RestaurantStudyPanel.vue'), meta: { gameSpace: 'restaurant' } },
+  { path: 'restaurant/events', name: 'restaurant-events', label: '活动', icon: 'i-carbon-gift', component: () => import('@/components/restaurant/RestaurantEventsPanel.vue'), meta: { gameSpace: 'restaurant' } },
+  { path: 'restaurant/items', name: 'restaurant-items', label: '仓库', icon: 'i-carbon-box', component: () => import('@/components/restaurant/RestaurantItemsPanel.vue'), meta: { gameSpace: 'restaurant' } },
+  { path: 'restaurant/strategy', name: 'restaurant-strategy', label: '策略', icon: 'i-carbon-settings-adjust', component: () => import('@/views/RestaurantStrategy.vue'), meta: { gameSpace: 'restaurant' } },
+  { path: 'restaurant/settings', name: 'restaurant-Settings', label: '设置', icon: 'i-carbon-settings', component: () => import('@/views/Settings.vue'), meta: { gameSpace: 'restaurant' } },
+]
+
+export const allMenuRoutes = [...menuRoutes, ...ranchMenuRoutes, ...restaurantMenuRoutes]
+export function getSpaceMenu(space: 'farm' | 'ranch' | 'restaurant') {
+  if (space === 'ranch') return ranchMenuRoutes
+  if (space === 'restaurant') return restaurantMenuRoutes
+  return menuRoutes
 }

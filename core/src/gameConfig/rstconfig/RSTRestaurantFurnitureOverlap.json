@@ -1,0 +1,41 @@
+[
+  {
+    "furniture_type": "桌椅",
+    "allowed_overlap_types": "地毯"
+  },
+  {
+    "furniture_type": "灶台",
+    "allowed_overlap_types": "地毯"
+  },
+  {
+    "furniture_type": "出餐台"
+  },
+  {
+    "furniture_type": "墙纸",
+    "allowed_overlap_types": "门;墙饰;招牌"
+  },
+  {
+    "furniture_type": "门",
+    "allowed_overlap_types": "墙纸"
+  },
+  {
+    "furniture_type": "学艺台",
+    "allowed_overlap_types": "地毯"
+  },
+  {
+    "furniture_type": "地毯",
+    "allowed_overlap_types": "桌椅;灶台;学艺台;摆件"
+  },
+  {
+    "furniture_type": "摆件",
+    "allowed_overlap_types": "地毯"
+  },
+  {
+    "furniture_type": "墙饰",
+    "allowed_overlap_types": "墙纸"
+  },
+  {
+    "furniture_type": "招牌",
+    "allowed_overlap_types": "墙纸"
+  }
+]

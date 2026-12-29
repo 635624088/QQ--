@@ -1,6 +1,7 @@
 import type { ActivityGameplayModule, ResolvedActivityGameplay } from './types'
 import type { ActivityDirectoryItemDto, ActivityGameplayKey } from '@/stores/activity-center'
 import { charityGameplay } from './charity'
+import { newActGameplay } from './newact'
 import { petGameplay } from './pet'
 import { qingMeiGameplay } from './qingmei'
 import { qixiGameplay } from './qixi'
@@ -8,7 +9,7 @@ import { stellarGameplay } from './stellar'
 import { weatherGameplay } from './weather'
 
 const gameplayModules: Record<ActivityGameplayKey, ActivityGameplayModule> = {
-  muge: { key: 'muge', defaultTab: 'muge', tabs: ['muge'] },
+  muge: { key: 'muge', defaultTab: 'muge', tabs: ['muge', 'muge2'] },
   pet: petGameplay,
   wish: { key: 'wish', defaultTab: 'wish', tabs: ['wish'] },
   milk: { key: 'milk', defaultTab: 'milk', tabs: ['milk'] },
@@ -18,6 +19,8 @@ const gameplayModules: Record<ActivityGameplayKey, ActivityGameplayModule> = {
   qingmei: qingMeiGameplay,
   charity: charityGameplay,
   weather: weatherGameplay,
+  winter: { key: 'winter', defaultTab: 'snowShop', tabs: ['snowShop', 'snowShare', 'sichuanPass', 'boomPass'] },
+  newact: newActGameplay,
 }
 
 function inferGameplayKey(activity: ActivityDirectoryItemDto): ActivityGameplayKey | null {
@@ -31,6 +34,12 @@ function inferGameplayKey(activity: ActivityDirectoryItemDto): ActivityGameplayK
     return 'weather'
   if (activity.detailTarget === 'charity')
     return 'charity'
+  if (activity.detailTarget === 'snowShop' || activity.detailTarget === 'snowShare' || activity.detailTarget === 'sichuanPass' || activity.detailTarget === 'boomPass')
+    return 'winter'
+  if (activity.detailTarget === 'reunion' || activity.detailTarget === 'newcomer' || activity.detailTarget === 'opening')
+    return 'newact'
+  if (activity.detailTarget === 'muge2')
+    return 'muge'
   if (activity.detailTarget === 'qixi')
     return 'qixi'
   if (activity.detailTarget === 'qingmei')
@@ -49,6 +58,12 @@ function inferGameplayKey(activity: ActivityDirectoryItemDto): ActivityGameplayK
     return 'qingmei'
   if (['2026090900', '2026090901'].some(id => activityIds.has(id)))
     return 'charity'
+  if (['2026122200', '2026122201', '2026122202', '2026122204', '2026122205', '2026122500', '2026122501', '2026123000', '2026123001'].some(id => activityIds.has(id)))
+    return 'winter'
+  if (['2026122600', '2026122601'].some(id => activityIds.has(id)))
+    return 'muge'
+  if (['2026122900', '2026122901', '2026123100', '2026123101', '2026122800', '2026122801'].some(id => activityIds.has(id)))
+    return 'newact'
 
   const name = activity.name.trim()
   if (name.includes('雨落成诗'))
@@ -59,6 +74,12 @@ function inferGameplayKey(activity: ActivityDirectoryItemDto): ActivityGameplayK
     return 'qingmei'
   if (name.includes('公益小红花'))
     return 'charity'
+  if (name.includes('雪乡围炉') || name.includes('川蜀纪行'))
+    return 'winter'
+  if (name.includes('餐厅相聚') || name.includes('新手红包') || name.includes('开业大吉'))
+    return 'newact'
+  if (name.includes('牧歌初启'))
+    return 'muge'
   if (/千星|星砂|星宿|节令/.test(name))
     return 'stellar'
   return null

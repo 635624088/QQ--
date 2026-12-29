@@ -1,0 +1,382 @@
+[
+  {
+    "id": 1,
+    "name": "小果",
+    "staff_type": "好友",
+    "avatar_id": 0,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_001/waiterF_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 2,
+    "name": "小果",
+    "staff_type": "好友",
+    "avatar_id": 0,
+    "desc": "11",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_002/waiterF_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 3,
+    "name": "小果",
+    "staff_type": "好友",
+    "avatar_id": 0,
+    "desc": "12",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_001/waiterF_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 4,
+    "name": "钱多多",
+    "staff_type": "实习NPC",
+    "avatar_id": 101,
+    "desc": "13",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_002/waiterF_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 5,
+    "name": "摸鱼王",
+    "staff_type": "实习NPC",
+    "avatar_id": 102,
+    "desc": "14",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_001/waiterF_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 6,
+    "name": "卷卷",
+    "staff_type": "实习NPC",
+    "avatar_id": 103,
+    "desc": "15",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_002/waiterF_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 7,
+    "name": "团子",
+    "staff_type": "实习NPC",
+    "avatar_id": 104,
+    "desc": "16",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_001/waiterF_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 8,
+    "name": "慢慢",
+    "staff_type": "实习NPC",
+    "avatar_id": 105,
+    "desc": "17",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_002/waiterF_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 9,
+    "name": "悠悠",
+    "staff_type": "实习NPC",
+    "avatar_id": 106,
+    "desc": "13",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_002/waiterF_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 10,
+    "name": "兜兜",
+    "staff_type": "实习NPC",
+    "avatar_id": 107,
+    "desc": "14",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_001/waiterF_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 11,
+    "name": "佛系达人",
+    "staff_type": "实习NPC",
+    "avatar_id": 108,
+    "desc": "15",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_002/waiterF_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 12,
+    "name": "唐糖",
+    "staff_type": "实习NPC",
+    "avatar_id": 109,
+    "desc": "16",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_001/waiterF_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 13,
+    "name": "郝人",
+    "staff_type": "实习NPC",
+    "avatar_id": 110,
+    "desc": "17",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_002/waiterF_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 14,
+    "name": "显眼包",
+    "staff_type": "实习NPC",
+    "avatar_id": 111,
+    "desc": "13",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_002/waiterF_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 15,
+    "name": "麦麦",
+    "staff_type": "实习NPC",
+    "avatar_id": 112,
+    "desc": "14",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_001/waiterF_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 16,
+    "name": "乐呵呵",
+    "staff_type": "实习NPC",
+    "avatar_id": 113,
+    "desc": "15",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_002/waiterF_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 17,
+    "name": "老六",
+    "staff_type": "实习NPC",
+    "avatar_id": 114,
+    "desc": "16",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_001/waiterF_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 18,
+    "name": "严小盐",
+    "staff_type": "实习NPC",
+    "avatar_id": 115,
+    "desc": "17",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_002/waiterF_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 19,
+    "name": "蔡香香",
+    "staff_type": "实习NPC",
+    "avatar_id": 116,
+    "desc": "13",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_002/waiterF_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 20,
+    "name": "圆圆",
+    "staff_type": "实习NPC",
+    "avatar_id": 117,
+    "desc": "14",
+    "prefab_res": "restaurant/prefab/TestWaiter",
+    "spine_res": "spine/waiter/waiterF_001/waiterF_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"301\":301,\"302\":302,\"303\":303,\"304\":304,\"305\":305,\"306\":306,\"307\":307}",
+    "move_step_ms": 500,
+    "pickup_time_ms": 0,
+    "serve_time_ms": 0,
+    "collect_time_ms": 1000,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  }
+]

@@ -1,0 +1,342 @@
+[
+  {
+    "id": 1,
+    "name": "小树",
+    "staff_type": "好友",
+    "avatar_id": 0,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_001/chefM_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 2,
+    "name": "小树",
+    "staff_type": "好友",
+    "avatar_id": 0,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_002/chefM_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 3,
+    "name": "小树",
+    "staff_type": "好友",
+    "avatar_id": 0,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_001/chefM_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 4,
+    "name": "钱多多",
+    "staff_type": "实习NPC",
+    "avatar_id": 101,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_002/chefM_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 5,
+    "name": "摸鱼王",
+    "staff_type": "实习NPC",
+    "avatar_id": 102,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_001/chefM_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 6,
+    "name": "卷卷",
+    "staff_type": "实习NPC",
+    "avatar_id": 103,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_002/chefM_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 7,
+    "name": "团子",
+    "staff_type": "实习NPC",
+    "avatar_id": 104,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_001/chefM_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 8,
+    "name": "慢慢",
+    "staff_type": "实习NPC",
+    "avatar_id": 105,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_002/chefM_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 9,
+    "name": "悠悠",
+    "staff_type": "实习NPC",
+    "avatar_id": 106,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_001/chefM_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 10,
+    "name": "兜兜",
+    "staff_type": "实习NPC",
+    "avatar_id": 107,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_002/chefM_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 11,
+    "name": "佛系达人",
+    "staff_type": "实习NPC",
+    "avatar_id": 108,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_001/chefM_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 12,
+    "name": "唐糖",
+    "staff_type": "实习NPC",
+    "avatar_id": 109,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_002/chefM_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 13,
+    "name": "郝人",
+    "staff_type": "实习NPC",
+    "avatar_id": 110,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_001/chefM_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 14,
+    "name": "显眼包",
+    "staff_type": "实习NPC",
+    "avatar_id": 111,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_002/chefM_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 15,
+    "name": "麦麦",
+    "staff_type": "实习NPC",
+    "avatar_id": 112,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_001/chefM_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 16,
+    "name": "乐呵呵",
+    "staff_type": "实习NPC",
+    "avatar_id": 113,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_002/chefM_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 17,
+    "name": "老六",
+    "staff_type": "实习NPC",
+    "avatar_id": 114,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_001/chefM_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 18,
+    "name": "严小盐",
+    "staff_type": "实习NPC",
+    "avatar_id": 115,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_002/chefM_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 19,
+    "name": "蔡香香",
+    "staff_type": "实习NPC",
+    "avatar_id": 116,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_001/chefM_001",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  },
+  {
+    "id": 20,
+    "name": "圆圆",
+    "staff_type": "实习NPC",
+    "avatar_id": 117,
+    "desc": "10",
+    "prefab_res": "restaurant/prefab/TestCook",
+    "spine_res": "spine/cook/chefM_002/chefM_002",
+    "prefab_bundle": "rstRes",
+    "stateMap": "{\"101\":101,\"102\":102,\"103\":103,\"104\":104}",
+    "cook_interval_ms": 800,
+    "move_step_ms": 500,
+    "head_offset": {
+      "x": 0,
+      "y": 300
+    }
+  }
+]

@@ -1,0 +1,148 @@
+[
+  {
+    "key": "NAME_MIN_LENGTH",
+    "desc": "最小餐厅名称长度",
+    "int_val": 2
+  },
+  {
+    "key": "NAME_MAX_LENGTH",
+    "desc": "最大餐厅名称长度",
+    "int_val": 7
+  },
+  {
+    "key": "DEFAULT_COOK_ID",
+    "desc": "开业默认厨师ID（配表 Cook 表）",
+    "int_val": 1
+  },
+  {
+    "key": "DEFAULT_WAITER_ID",
+    "desc": "开业默认服务员ID（配表 Waiter 表）",
+    "int_val": 1
+  },
+  {
+    "key": "STUDY_RATE_PER_HOUR",
+    "desc": "偷师熟练度小时产率：点/小时",
+    "int_val": 10
+  },
+  {
+    "key": "STUDY_TUITION_PER_MINUTE",
+    "desc": "被驱逐时按已学时长收取的学费（餐厅金币/分钟）",
+    "int_val": 50
+  },
+  {
+    "key": "STUDY_MIN_RECALL_SEC",
+    "desc": "偷师最短主动召回时长：秒",
+    "int_val": 30
+  },
+  {
+    "key": "OFFLINE_SETTLE_THRESHOLD_SEC",
+    "desc": "离线多长时间才触发离线收益",
+    "int_val": 120
+  },
+  {
+    "key": "OFFLINE_SETTLE_POPUP_MIN_SEC",
+    "desc": "离线超过多长时间才弹窗显示离线收益",
+    "int_val": 900
+  },
+  {
+    "key": "DISH_RESTOCK_THRESHOLD",
+    "desc": "菜品小于等于容量的50%出现一键补货",
+    "int_val": 5000
+  },
+  {
+    "key": "DISH_LOW_STOCK_THRESHOLD",
+    "desc": "菜品小于等于容量的5%字色改变",
+    "int_val": 500
+  },
+  {
+    "key": "STUDY_REPORT_THRESHOLD",
+    "desc": "偷师举报阈值",
+    "int_val": 3
+  },
+  {
+    "key": "RENAME_COOLDOWN_SEC",
+    "desc": "改名冷却时长(s)",
+    "int_val": 0
+  },
+  {
+    "key": "RENAME_DAILY_LIMIT",
+    "desc": "每日改名次数限制",
+    "int_val": 3
+  },
+  {
+    "key": "RENAME_COST_ITEM",
+    "desc": "改名消耗道具数量(1036:20;1004:20)",
+    "int_val": null,
+    "str_val": "1036:20;1004:20"
+  },
+  {
+    "key": "NATURAL_TRASH_INTERVAL",
+    "desc": "自然垃圾生成间隔（秒）",
+    "int_val": 60
+  },
+  {
+    "key": "RESTAURANT_TRASH_MAX_NUM",
+    "desc": "场景垃圾最大存量；0表示禁止投放",
+    "int_val": 10
+  },
+  {
+    "key": "DROP_RATE",
+    "desc": "特殊掉落概率（万分比）",
+    "int_val": 1000
+  },
+  {
+    "key": "DROP_DAILY_MAX",
+    "desc": "特殊掉落每日上限",
+    "int_val": 3
+  },
+  {
+    "key": "CLEAN_REWARD_ITEM_ID",
+    "desc": "清扫垃圾固定奖励道具ID",
+    "int_val": 1104
+  },
+  {
+    "key": "CLEAN_REWARD_ITEM_COUNT",
+    "desc": "清扫垃圾固定奖励道具数量",
+    "int_val": 5
+  },
+  {
+    "key": "NATURAL_TRASH_RATE",
+    "desc": "自然垃圾生成概率（万分比）",
+    "int_val": 10000
+  },
+  {
+    "key": "NATURAL_TRASH_ITEM_ID",
+    "desc": "自然垃圾的道具ID",
+    "int_val": 390001
+  },
+  {
+    "key": "STAFF_DISMISS_PROTECT_SEC",
+    "desc": "剩余打工时间小于该值时禁止解雇（秒）",
+    "int_val": 1800
+  },
+  {
+    "key": "STAFF_DISMISS_PENALTY_BP",
+    "desc": "解雇真人违约金比例（万分比）",
+    "int_val": 2000
+  },
+  {
+    "key": "NATURAL_TRASH_INTERVAL_START",
+    "desc": "自然垃圾生成起（秒）",
+    "int_val": 120
+  },
+  {
+    "key": "NATURAL_TRASH_INTERVAL_END",
+    "desc": "自然垃圾生成间止（秒）",
+    "int_val": 600
+  },
+  {
+    "key": "CLEAN_REWARD_DAILY_MAX",
+    "desc": "清理垃圾奖励上限",
+    "int_val": 100
+  },
+  {
+    "key": "MOOCHABLE_UNLOCK_LEVEL",
+    "desc": "被蹭开放等级",
+    "int_val": 6
+  }
+]

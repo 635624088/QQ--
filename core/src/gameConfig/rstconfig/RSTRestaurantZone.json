@@ -1,0 +1,44 @@
+[
+  {
+    "id": 101,
+    "name": "厨房",
+    "allowed_furniture_types": "2;4;8;9",
+    "allowed_direction": 15
+  },
+  {
+    "id": 102,
+    "name": "大厅",
+    "allowed_furniture_types": "1;4;8;9",
+    "allowed_direction": 15
+  },
+  {
+    "id": 103,
+    "name": "出餐区",
+    "allowed_furniture_types": "3;4",
+    "allowed_direction": 15
+  },
+  {
+    "id": 104,
+    "name": "街区",
+    "allowed_furniture_types": null,
+    "allowed_direction": 15
+  },
+  {
+    "id": 105,
+    "name": "东北墙",
+    "allowed_furniture_types": "5;6;10;11",
+    "allowed_direction": 5
+  },
+  {
+    "id": 106,
+    "name": "西北墙",
+    "allowed_furniture_types": "5;10;11",
+    "allowed_direction": 10
+  },
+  {
+    "id": 107,
+    "name": "学艺区",
+    "allowed_furniture_types": "4;7;8",
+    "allowed_direction": 15
+  }
+]

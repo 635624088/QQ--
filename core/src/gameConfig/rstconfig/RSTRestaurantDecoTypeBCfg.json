@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "name": "桌椅",
+    "furniture_types": "1",
+    "sort_order": 1
+  },
+  {
+    "id": 2,
+    "name": "灶台",
+    "furniture_types": "2",
+    "sort_order": 2
+  },
+  {
+    "id": 3,
+    "name": "出餐台",
+    "furniture_types": "3",
+    "sort_order": 3
+  },
+  {
+    "id": 4,
+    "name": "地板",
+    "furniture_types": "4",
+    "sort_order": 5
+  },
+  {
+    "id": 5,
+    "name": "墙纸",
+    "furniture_types": "5",
+    "sort_order": 6
+  },
+  {
+    "id": 6,
+    "name": "门",
+    "furniture_types": "6",
+    "sort_order": 7
+  },
+  {
+    "id": 7,
+    "name": "学艺台",
+    "furniture_types": "7",
+    "sort_order": 4
+  }
+]

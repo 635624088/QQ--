@@ -1,0 +1,375 @@
+[
+  {
+    "id": 1,
+    "name": "精打细算",
+    "source": "员工每日",
+    "attr_type": "金币加成",
+    "op_type": "取最高值",
+    "value": 100,
+    "extra_wage_rate": 1000,
+    "desc": "全店金币收入<color=#ff7316>+1%<color/>",
+    "staff_source": "好友"
+  },
+  {
+    "id": 2,
+    "name": "生意兴隆",
+    "source": "员工每日",
+    "attr_type": "金币加成",
+    "op_type": "取最高值",
+    "value": 300,
+    "extra_wage_rate": 2000,
+    "desc": "全店金币收入<color=#ff7316>+3%<color/>",
+    "staff_source": "好友"
+  },
+  {
+    "id": 3,
+    "name": "日进斗金",
+    "source": "员工每日",
+    "attr_type": "金币加成",
+    "op_type": "取最高值",
+    "value": 500,
+    "extra_wage_rate": 3000,
+    "desc": "全店金币收入<color=#ff7316>+5%<color/>",
+    "staff_source": "好友"
+  },
+  {
+    "id": 4,
+    "name": "言传身教",
+    "source": "员工每日",
+    "attr_type": "经验加成",
+    "op_type": "取最高值",
+    "value": 100,
+    "extra_wage_rate": 1000,
+    "desc": "全店经验获取<color=#ff7316>+1%<color/>",
+    "staff_source": "好友"
+  },
+  {
+    "id": 5,
+    "name": "桃李满堂",
+    "source": "员工每日",
+    "attr_type": "经验加成",
+    "op_type": "取最高值",
+    "value": 200,
+    "extra_wage_rate": 2000,
+    "desc": "全店经验获取<color=#ff7316>+2%<color/>",
+    "staff_source": "好友"
+  },
+  {
+    "id": 6,
+    "name": "一代宗师",
+    "source": "员工每日",
+    "attr_type": "经验加成",
+    "op_type": "取最高值",
+    "value": 300,
+    "extra_wage_rate": 3000,
+    "desc": "全店经验获取<color=#ff7316>+3%<color/>",
+    "staff_source": "好友"
+  },
+  {
+    "id": 7,
+    "name": "手脚麻利",
+    "source": "员工每日",
+    "attr_type": "厨师效率",
+    "op_type": "取最高值",
+    "value": 100,
+    "extra_wage_rate": 1000,
+    "desc": "全店厨师效率<color=#ff7316>+1%<color/>",
+    "staff_source": "好友"
+  },
+  {
+    "id": 8,
+    "name": "炉火纯青",
+    "source": "员工每日",
+    "attr_type": "厨师效率",
+    "op_type": "取最高值",
+    "value": 200,
+    "extra_wage_rate": 2000,
+    "desc": "全店厨师效率<color=#ff7316>+2%<color/>",
+    "staff_source": "好友"
+  },
+  {
+    "id": 9,
+    "name": "厨神附体",
+    "source": "员工每日",
+    "attr_type": "厨师效率",
+    "op_type": "取最高值",
+    "value": 300,
+    "extra_wage_rate": 3000,
+    "desc": "全店厨师效率<color=#ff7316>+3%<color/>",
+    "staff_source": "好友"
+  },
+  {
+    "id": 10,
+    "name": "眼疾手快",
+    "source": "员工每日",
+    "attr_type": "服务员效率",
+    "op_type": "取最高值",
+    "value": 100,
+    "extra_wage_rate": 1000,
+    "desc": "全店服务员效率<color=#ff7316>+1%<color/>",
+    "staff_source": "好友"
+  },
+  {
+    "id": 11,
+    "name": "健步如飞",
+    "source": "员工每日",
+    "attr_type": "服务员效率",
+    "op_type": "取最高值",
+    "value": 200,
+    "extra_wage_rate": 2000,
+    "desc": "全店服务员效率<color=#ff7316>+2%<color/>",
+    "staff_source": "好友"
+  },
+  {
+    "id": 12,
+    "name": "闪电跑堂",
+    "source": "员工每日",
+    "attr_type": "服务员效率",
+    "op_type": "取最高值",
+    "value": 300,
+    "extra_wage_rate": 3000,
+    "desc": "全店服务员效率<color=#ff7316>+3%<color/>",
+    "staff_source": "好友"
+  },
+  {
+    "id": 13,
+    "name": "明察秋毫",
+    "source": "员工每日",
+    "attr_type": "保安抓捕率",
+    "op_type": "取最高值",
+    "value": 10000,
+    "extra_wage_rate": 1000,
+    "desc": "保安抓捕率提升至<color=#ff7316>20%<color/>",
+    "staff_source": "好友"
+  },
+  {
+    "id": 14,
+    "name": "火眼金睛",
+    "source": "员工每日",
+    "attr_type": "保安抓捕率",
+    "op_type": "取最高值",
+    "value": 20000,
+    "extra_wage_rate": 2000,
+    "desc": "保安抓捕率提升至<color=#ff7316>30%<color/>",
+    "staff_source": "好友"
+  },
+  {
+    "id": 15,
+    "name": "一网打尽",
+    "source": "员工每日",
+    "attr_type": "保安抓捕率",
+    "op_type": "取最高值",
+    "value": 40000,
+    "extra_wage_rate": 3000,
+    "desc": "保安抓捕率提升至<color=#ff7316>50%<color/>",
+    "staff_source": "好友"
+  },
+  {
+    "id": 10002,
+    "name": "经营金币加成",
+    "source": "装修等级",
+    "attr_type": "金币加成",
+    "op_type": "取最高值",
+    "value": 100
+  },
+  {
+    "id": 10003,
+    "name": "经营金币加成",
+    "source": "装修等级",
+    "attr_type": "金币加成",
+    "op_type": "取最高值",
+    "value": 200
+  },
+  {
+    "id": 10004,
+    "name": "经营金币加成",
+    "source": "装修等级",
+    "attr_type": "金币加成",
+    "op_type": "取最高值",
+    "value": 300
+  },
+  {
+    "id": 10005,
+    "name": "经营金币加成",
+    "source": "装修等级",
+    "attr_type": "金币加成",
+    "op_type": "取最高值",
+    "value": 400
+  },
+  {
+    "id": 10006,
+    "name": "经营金币加成",
+    "source": "装修等级",
+    "attr_type": "金币加成",
+    "op_type": "取最高值",
+    "value": 500
+  },
+  {
+    "id": 10007,
+    "name": "经营金币加成",
+    "source": "装修等级",
+    "attr_type": "金币加成",
+    "op_type": "取最高值",
+    "value": 600
+  },
+  {
+    "id": 10008,
+    "name": "经营金币加成",
+    "source": "装修等级",
+    "attr_type": "金币加成",
+    "op_type": "取最高值",
+    "value": 700
+  },
+  {
+    "id": 10009,
+    "name": "经营金币加成",
+    "source": "装修等级",
+    "attr_type": "金币加成",
+    "op_type": "取最高值",
+    "value": 800
+  },
+  {
+    "id": 10010,
+    "name": "经营金币加成",
+    "source": "装修等级",
+    "attr_type": "金币加成",
+    "op_type": "取最高值",
+    "value": 900
+  },
+  {
+    "id": 20002,
+    "name": "经营经验加成",
+    "source": "装修等级",
+    "attr_type": "经验加成",
+    "op_type": "取最高值",
+    "value": 100
+  },
+  {
+    "id": 20003,
+    "name": "经营经验加成",
+    "source": "装修等级",
+    "attr_type": "经验加成",
+    "op_type": "取最高值",
+    "value": 200
+  },
+  {
+    "id": 20004,
+    "name": "经营经验加成",
+    "source": "装修等级",
+    "attr_type": "经验加成",
+    "op_type": "取最高值",
+    "value": 300
+  },
+  {
+    "id": 20005,
+    "name": "经营经验加成",
+    "source": "装修等级",
+    "attr_type": "经验加成",
+    "op_type": "取最高值",
+    "value": 400
+  },
+  {
+    "id": 20006,
+    "name": "经营经验加成",
+    "source": "装修等级",
+    "attr_type": "经验加成",
+    "op_type": "取最高值",
+    "value": 500
+  },
+  {
+    "id": 20007,
+    "name": "经营经验加成",
+    "source": "装修等级",
+    "attr_type": "经验加成",
+    "op_type": "取最高值",
+    "value": 600
+  },
+  {
+    "id": 20008,
+    "name": "经营经验加成",
+    "source": "装修等级",
+    "attr_type": "经验加成",
+    "op_type": "取最高值",
+    "value": 700
+  },
+  {
+    "id": 20009,
+    "name": "经营经验加成",
+    "source": "装修等级",
+    "attr_type": "经验加成",
+    "op_type": "取最高值",
+    "value": 800
+  },
+  {
+    "id": 20010,
+    "name": "经营经验加成",
+    "source": "装修等级",
+    "attr_type": "经验加成",
+    "op_type": "取最高值",
+    "value": 900
+  },
+  {
+    "id": 30001,
+    "name": "桌椅用餐加速2级",
+    "source": "家具等级",
+    "attr_type": "用餐效率",
+    "op_type": "取最高值",
+    "value": 800
+  },
+  {
+    "id": 30002,
+    "name": "桌椅用餐加速3级",
+    "source": "家具等级",
+    "attr_type": "用餐效率",
+    "op_type": "取最高值",
+    "value": 1600
+  },
+  {
+    "id": 30003,
+    "name": "桌椅用餐加速4级",
+    "source": "家具等级",
+    "attr_type": "用餐效率",
+    "op_type": "取最高值",
+    "value": 2400
+  },
+  {
+    "id": 30004,
+    "name": "桌椅用餐加速5级",
+    "source": "家具等级",
+    "attr_type": "用餐效率",
+    "op_type": "取最高值",
+    "value": 3200
+  },
+  {
+    "id": 40001,
+    "name": "灶台做饭加速2级",
+    "source": "家具等级",
+    "attr_type": "厨师效率",
+    "op_type": "取最高值",
+    "value": 500
+  },
+  {
+    "id": 40002,
+    "name": "灶台做饭加速3级",
+    "source": "家具等级",
+    "attr_type": "厨师效率",
+    "op_type": "取最高值",
+    "value": 1000
+  },
+  {
+    "id": 40003,
+    "name": "灶台做饭加速4级",
+    "source": "家具等级",
+    "attr_type": "厨师效率",
+    "op_type": "取最高值",
+    "value": 1500
+  },
+  {
+    "id": 40004,
+    "name": "灶台做饭加速5级",
+    "source": "家具等级",
+    "attr_type": "厨师效率",
+    "op_type": "取最高值",
+    "value": 2000
+  }
+]

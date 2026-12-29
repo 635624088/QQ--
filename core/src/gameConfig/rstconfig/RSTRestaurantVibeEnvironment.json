@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "day_type": 1,
+    "day_params": null,
+    "time_type": 1,
+    "time_params": "{\"start\":\"00:00:00\",\"end\":\"23:59:59\"}",
+    "order": 1,
+    "init_street_count": 1
+  },
+  {
+    "id": 2,
+    "day_type": 2,
+    "day_params": null,
+    "time_type": 1,
+    "time_params": "{\"start\":\"00:00:00\",\"end\":\"23:59:59\"}",
+    "order": 2,
+    "init_street_count": 2
+  },
+  {
+    "id": 3,
+    "day_type": 3,
+    "day_params": null,
+    "time_type": 1,
+    "time_params": "{\"start\":\"00:00:00\",\"end\":\"23:59:59\"}",
+    "order": 3,
+    "init_street_count": 3
+  },
+  {
+    "id": 4,
+    "day_type": 4,
+    "day_params": "{\"start\":\"2026/11/25\",\"end\":\"2026/11/25\"}",
+    "time_type": 1,
+    "time_params": "{\"start\":\"00:00:00\",\"end\":\"23:59:59\"}",
+    "order": 4,
+    "init_street_count": 4
+  }
+]

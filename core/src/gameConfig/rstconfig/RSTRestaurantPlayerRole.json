@@ -1,0 +1,22 @@
+[
+  {
+    "ID": 1,
+    "is_default": true,
+    "name": "主角形象1",
+    "sprite_path": "restaurant/texture/10007/spriteFrame",
+    "sprite_bundle": "rstRes",
+    "spine_path": "spine/player/main_characterM/main_characterM",
+    "spine_bundle": "rstRes",
+    "skin_name": "clo01"
+  },
+  {
+    "ID": 2,
+    "is_default": true,
+    "name": "主角形象2",
+    "sprite_path": "restaurant/texture/10008/spriteFrame",
+    "sprite_bundle": "rstRes",
+    "spine_path": "spine/player/main_characterF/main_characterF",
+    "spine_bundle": "rstRes",
+    "skin_name": "clo01"
+  }
+]
