@@ -4,6 +4,7 @@ import { storeToRefs } from 'pinia'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import RunLogCard from '@/components/RunLogCard.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import RestaurantTablesPanel from '@/components/restaurant/RestaurantTablesPanel.vue'
 import { useAccountStore } from '@/stores/account'
 import { useRestaurantStore } from '@/stores/restaurant'
 import { useToastStore } from '@/stores/toast'
@@ -25,6 +26,11 @@ const assets = computed<any[]>(() => data.value?.assets || [])
 const now = ref(Date.now())
 let timer: number | undefined
 
+function dishName(id: any) {
+  const num = Number(id) || 0
+  if (!num) return '—'
+  return dishes.value.find((row: any) => Number(row.dishId) === num)?.name || `菜品 #${num}`
+}
 function formatAssetCount(value: any) {
   return Number(value || 0).toLocaleString('zh-CN')
 }
@@ -160,6 +166,7 @@ onBeforeUnmount(() => { if (timer) window.clearInterval(timer) })
       <EmptyState v-else-if="data && !current" title="餐厅尚未开业" description="在游戏内完成餐厅开业后，再返回这里读取" icon="i-carbon-restaurant" />
 
       <template v-else-if="data">
+        <RestaurantTablesPanel :tables="data.tables || []" :extra-orders="data.extraOrders || []" :stats="data.tableStats" :bounds="data.tableBounds" :now="now" />
         <div class="grid gap-4 lg:grid-cols-2">
           <section class="farm-card rounded-2xl p-4 sm:p-5">
             <h4 class="mb-3 font-bold"><span class="i-carbon-receipt mr-2" />当前订单 <small class="text-gray-500 font-normal">{{ orders.length }}</small></h4>
@@ -168,7 +175,7 @@ onBeforeUnmount(() => { if (timer) window.clearInterval(timer) })
               <div v-for="order in orders" :key="order.order_id || `${order.place_id}-${order.client_order_id}`" class="flex items-center justify-between rounded-xl border border-gray-200 p-3 text-sm dark:border-gray-700">
                 <div>
                   <div class="font-medium">座位 {{ order.place_id }} · 订单 #{{ order.order_id || '待下单' }}</div>
-                  <div class="mt-1 text-xs text-gray-500">主菜 {{ order.main_dish_id || '-' }} · 配餐 {{ order.side_dish_id || '-' }} · 结账 {{ order.checkout_at_ms ? new Date(order.checkout_at_ms).toLocaleTimeString() : '待上菜' }}</div>
+                  <div class="mt-1 text-xs text-gray-500">主菜 {{ dishName(order.main_dish_id) }} · 配餐 {{ dishName(order.side_dish_id) }} · 结账 {{ order.checkout_at_ms ? new Date(order.checkout_at_ms).toLocaleTimeString() : '待上菜' }}</div>
                 </div>
                 <span class="text-xs" :class="Number(order.order_id) === 0 ? 'text-amber-600' : Number(order.checkout_at_ms) <= now ? 'text-green-600' : 'text-gray-500'">
                   {{ Number(order.order_id) === 0 ? '待下单' : Number(order.checkout_at_ms) <= now ? '可结账' : '用餐中' }}

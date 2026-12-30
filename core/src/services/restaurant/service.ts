@@ -299,6 +299,78 @@ async function getEventsData(): Promise<any> {
     return { events: decorated, growthFunds, inviteEvents };
 }
 
+function decorateTableOrder(order: any, nowMs: number): any {
+    const checkoutAt = toNum(order?.checkout_at_ms);
+    const mainDish = cfg.getRestaurantDish(toNum(order?.main_dish_id));
+    const sideDish = cfg.getRestaurantDish(toNum(order?.side_dish_id));
+    return {
+        orderId: toNum(order?.order_id),
+        placeId: toNum(order?.place_id),
+        clientOrderId: toNum(order?.client_order_id),
+        mainDishId: toNum(order?.main_dish_id),
+        sideDishId: toNum(order?.side_dish_id),
+        mainDishName: mainDish?.name || (toNum(order?.main_dish_id) ? `菜品 #${toNum(order?.main_dish_id)}` : ''),
+        sideDishName: sideDish?.name || (toNum(order?.side_dish_id) ? `菜品 #${toNum(order?.side_dish_id)}` : ''),
+        createdAtMs: toNum(order?.created_at_ms),
+        checkoutAtMs: checkoutAt,
+        remainSec: checkoutAt > 0 ? Math.max(0, Math.ceil((checkoutAt - nowMs) / 1000)) : 0,
+        status: toNum(order?.order_id) === 0 ? 'pending' : checkoutAt > 0 && checkoutAt <= nowMs + 1000 ? 'checkout' : 'dining',
+    };
+}
+
+function buildTableViews(restaurant: any, nowMs: number): any {
+    const furnitures = Array.isArray(restaurant?.layout?.furnitures) ? restaurant.layout.furnitures : [];
+    const tables = furnitures
+        .filter((row: any) => {
+            const config = cfg.getRestaurantFurniture(toNum(row?.item_id));
+            return config?.furniture_type === '桌椅' || toNum(row?.item_id) === 18010001;
+        })
+        .map((row: any) => ({
+            instanceId: toNum(row?.instance_id),
+            itemId: toNum(row?.item_id),
+            zoneId: toNum(row?.placement?.zone_id),
+            x: toNum(row?.placement?.position_x),
+            y: toNum(row?.placement?.position_y),
+            direction: toNum(row?.placement?.direction),
+            level: toNum(row?.level) || 1,
+        }))
+        .sort((a: any, b: any) => a.y - b.y || a.x - b.x || a.instanceId - b.instanceId)
+        .map((table: any, index: number) => ({ ...table, tableNo: index + 1, order: null }));
+    const orders = Array.isArray(restaurant?.open_orders)
+        ? [...restaurant.open_orders].sort((a: any, b: any) => toNum(a?.place_id) - toNum(b?.place_id))
+        : [];
+    const extraOrders: any[] = [];
+    orders.forEach((order: any, index: number) => {
+        const view = decorateTableOrder(order, nowMs);
+        const table = tables[index];
+        if (table) {
+            table.order = view;
+            table.status = view.status === 'checkout' ? 'checkout' : view.status === 'pending' ? 'pending' : 'dining';
+        } else {
+            extraOrders.push(view);
+        }
+    });
+    for (const table of tables) {
+        if (!table.order) table.status = 'empty';
+    }
+    const xs = tables.map((t: any) => t.x);
+    const ys = tables.map((t: any) => t.y);
+    return {
+        tables,
+        extraOrders,
+        stats: {
+            total: tables.length,
+            occupied: tables.filter((t: any) => t.status === 'dining' || t.status === 'pending').length,
+            checkout: tables.filter((t: any) => t.status === 'checkout').length,
+            empty: tables.filter((t: any) => t.status === 'empty').length,
+        },
+        bounds: tables.length ? {
+            minX: Math.min(...xs), maxX: Math.max(...xs),
+            minY: Math.min(...ys), maxY: Math.max(...ys),
+        } : null,
+    };
+}
+
 async function getOverviewData(): Promise<any> {
     const restaurant = await getRestaurantRaw();
     if (!restaurant) return { exists: false, status: 0, serverTime: getServerTimeSec() };
@@ -319,12 +391,18 @@ async function getOverviewData(): Promise<any> {
     }));
     const profile = restaurant.profile || {};
     const level = toNum(profile.level);
+    const serverTime = getServerTimeSec();
     const r = plain('Restaurant', restaurant);
+    const tableViews = buildTableViews(restaurant, serverTime * 1000);
     return {
         exists: true,
         status: toNum(restaurant.status),
-        serverTime: getServerTimeSec(),
+        serverTime,
         restaurant: r,
+        tables: tableViews.tables,
+        extraOrders: tableViews.extraOrders,
+        tableStats: tableViews.stats,
+        tableBounds: tableViews.bounds,
         profile: {
             name: String(profile.name || ''),
             level,
