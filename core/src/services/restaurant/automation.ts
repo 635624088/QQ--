@@ -16,6 +16,7 @@ let lastRunAt = 0;
 let busyUntil = 0;
 let busyLoggedAt = 0;
 let placementBlockedUntil = 0;
+let lastCycleLogAt = 0;
 const blockedResearch = new Map<number, number>();
 const studyBlocked = new Map<number, number>();
 const skinBlocked = new Map<number, number>();
@@ -563,6 +564,7 @@ async function run(): Promise<void> {
     const seconds = Math.max(5, Math.min(300, Number(auto?.restaurant_check_seconds) || 10));
     nextCheckAt = Date.now() + seconds * 1000;
     lastRunAt = Date.now();
+    const startedAt = Date.now();
     try {
         await inScene(async (sceneRestaurant) => {
             let restaurant = sceneRestaurant || await execute('getRestaurant').then((reply: any) => reply?.restaurant || null);
@@ -643,7 +645,19 @@ async function run(): Promise<void> {
                     } catch (error) { noteError('上菜', error); }
                 }
             }
-            if (actions.length) log('餐厅', `自动处理：${actions.join('，')}`, { module: 'restaurant', event: 'restaurant_auto', result: 'ok' });
+            const elapsedMs = Date.now() - startedAt;
+            if (actions.length) {
+                log('餐厅', `自动处理：${actions.join('，')}（耗时 ${(elapsedMs / 1000).toFixed(1)}s）`, {
+                    module: 'restaurant', event: 'restaurant_auto', result: 'ok', elapsedMs, actionCount: actions.length,
+                });
+            } else if (startedAt - lastCycleLogAt >= 15_000) {
+                lastCycleLogAt = startedAt;
+                const work = orderWork(restaurant);
+                const pendingOrders = work.orders.length + work.checkouts.length;
+                log('餐厅', `自动巡查完成：暂无可执行动作（待上菜/结账 ${pendingOrders}，耗时 ${(elapsedMs / 1000).toFixed(1)}s）`, {
+                    module: 'restaurant', event: 'restaurant_auto', result: 'none', elapsedMs, pendingOrders,
+                });
+            }
         });
     } catch (error: any) {
         noteError('自动巡查', error);

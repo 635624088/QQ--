@@ -145,7 +145,7 @@ function ranchNextRunAt(): number {
 }
 
 function restaurantNextRunAt(): number {
-    if (!unifiedSchedulerRunning || restaurantRoutineQueued || ranchRoutineQueued || farmTaskRunning || friendTaskRunning) return Infinity;
+    if (!unifiedSchedulerRunning || restaurantRoutineQueued || ranchRoutineQueued || farmTaskRunning) return Infinity;
     const state = restaurantAutomation.getRoutineState();
     return Math.max(state.nextCheckAt, restaurantDeferredUntil);
 }
@@ -206,13 +206,15 @@ function runRestaurantRoutine(detached = false): Promise<void> {
     restaurantRoutineQueued = true;
     return runExclusiveAutomationTask('restaurant_routine', async () => {
         if (!loginReady || generation !== runtimeGeneration) return;
-        if (ranchRoutineQueued || farmTaskRunning || friendTaskRunning) return;
+        if (ranchRoutineQueued || farmTaskRunning) return;
         const deferMs = nextBusinessTickDeferMs('restaurant');
         if (deferMs > 0) {
             restaurantDeferredUntil = Date.now() + deferMs;
             return;
         }
-        if (!isGatewayIdleForLowPriority(getGatewayLoad())) {
+        // 餐厅与农场/好友同属业务班次，只需确认连接仍在回包；
+        // 若要求网关完全空闲，高频好友巡查会长期挤掉餐厅的 20 秒轮次。
+        if (!isGatewayHealthyForBusiness(getGatewayLoad())) {
             restaurantDeferredUntil = Date.now() + 1000;
             return;
         }
@@ -486,6 +488,7 @@ function startUnifiedScheduler(): void {
     initialFarmCheckDone = false;
     initialFriendCheckDone = false;
     ranchDeferredUntil = 0;
+    restaurantDeferredUntil = 0;
     businessBackoffMs.ranch = 0;
     businessBackoffMs.restaurant = 0;
     unifiedSchedulerRunning = true;
