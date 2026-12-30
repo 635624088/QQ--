@@ -20,6 +20,7 @@ export interface RestaurantAutomationConfig {
   restaurant_auto_simulate_orders: boolean;
   restaurant_auto_restock: boolean;
   restaurant_auto_research: boolean;
+  restaurant_auto_trial: boolean;
   restaurant_auto_study: boolean;
   restaurant_auto_staff_claim: boolean;
   restaurant_auto_hire: boolean;

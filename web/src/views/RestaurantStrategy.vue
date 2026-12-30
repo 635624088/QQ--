@@ -71,6 +71,7 @@ onMounted(() => { void load() })
             <BaseSwitch v-model="model.automation.restaurant_auto_simulate_orders" label="自动迎客下单（无需打开游戏，无人值守经营）" />
             <BaseSwitch v-model="model.automation.restaurant_auto_restock" label="自动补货（消耗食材）" />
             <BaseSwitch v-model="model.automation.restaurant_auto_research" label="自动研发菜品（消耗美食金币）" />
+            <BaseSwitch v-model="model.automation.restaurant_auto_trial" label="自动试配解锁配方（研发前置）" />
             <BaseSwitch v-model="model.automation.restaurant_auto_study" label="自动偷师（好友餐厅）" />
             <BaseSwitch v-model="model.automation.restaurant_auto_staff_claim" label="自动领取员工工资/奖励" />
             <BaseSwitch v-model="model.automation.restaurant_auto_hire" label="自动雇佣员工（消耗金币）" />

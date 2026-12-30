@@ -42,6 +42,7 @@ export interface AutomationConfig {
   restaurant_auto_simulate_orders?: boolean
   restaurant_auto_restock?: boolean
   restaurant_auto_research?: boolean
+  restaurant_auto_trial?: boolean
   restaurant_auto_study?: boolean
   restaurant_auto_staff_claim?: boolean
   restaurant_auto_hire?: boolean
@@ -215,6 +216,7 @@ function createDefaultSettings(): SettingsState {
       restaurant_auto_simulate_orders: true,
       restaurant_auto_restock: true,
       restaurant_auto_research: true,
+      restaurant_auto_trial: true,
       restaurant_auto_study: true,
       restaurant_auto_staff_claim: true,
       restaurant_auto_hire: true,

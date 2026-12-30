@@ -6,6 +6,7 @@ export const RESTAURANT_AUTOMATION_DEFAULTS: RestaurantAutomationConfig = {
     restaurant_auto_simulate_orders: true,
     restaurant_auto_restock: true,
     restaurant_auto_research: true,
+    restaurant_auto_trial: true,
     restaurant_auto_study: true,
     restaurant_auto_staff_claim: true,
     restaurant_auto_hire: true,

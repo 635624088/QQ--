@@ -68,7 +68,22 @@ async function run(action: string, input: any, message: string) {
   }
   catch { toast.error(restaurantStore.error || '操作失败') }
 }
-async function research(dish: any) { await run('researchRecipe', { dishId: dish.dishId }, `开始研发 ${dish.name}`) }
+async function research(dish: any) {
+  if (!currentAccountId.value) return
+  try {
+    await restaurantStore.operate(currentAccountId.value, 'researchRecipe', { dishId: dish.dishId })
+    toast.success(`开始研发 ${dish.name}`)
+    await load()
+  }
+  catch {
+    const err = String(restaurantStore.error || '')
+    if (err.includes('1054208') || err.includes('试配成功')) {
+      toast.warning(`${dish.name} 还未试配成功，请先在试配窗口猜中配方`)
+      openTrial(dish)
+    }
+    else { toast.error(restaurantStore.error || '操作失败') }
+  }
+}
 function openTrial(dish: any) {
   trialDish.value = dish
   trialPicked.value = []

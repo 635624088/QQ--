@@ -28,10 +28,14 @@ const blockedResearch = new Map<number, number>();
 const studyBlocked = new Map<number, number>();
 let studyBlockedNoticeAt = 0;
 const skinBlocked = new Map<number, number>();
+const blockedTrial = new Map<number, number>();
+const trialTried = new Map<number, Set<string>>();
+const TRIAL_ATTEMPTS_PER_RUN = 40;
+const TRIAL_MAX_COMBOS = 600;
 
 const SWITCH_KEYS = [
     'restaurant_auto_orders', 'restaurant_auto_simulate_orders', 'restaurant_auto_restock', 'restaurant_auto_research',
-    'restaurant_auto_study', 'restaurant_auto_staff_claim', 'restaurant_auto_hire',
+    'restaurant_auto_trial', 'restaurant_auto_study', 'restaurant_auto_staff_claim', 'restaurant_auto_hire',
     'restaurant_auto_use_takeout', 'restaurant_event_claim', 'restaurant_auto_tasks', 'restaurant_auto_daily_gift', 'restaurant_auto_build', 'restaurant_auto_skin', 'restaurant_auto_share',
 ];
 
@@ -182,6 +186,97 @@ async function autoResearch(): Promise<string> {
         } catch (error) {
             blockedResearch.set(dishId, now + 10 * 60_000);
             noteError('研发', error);
+        }
+    }
+    return '';
+}
+
+// 研发的前置条件是「试配成功」解锁配方（未试配时研发被拒 1054208 请先试配成功）。
+// 策略：① 已可揭示提示（can_reveal）→ revealRecipe 拿线索食材直接试配；② 候选池组合数
+// 不大的菜穷举试配（服务端只反馈对错，不消耗资源）；命中后立即研发。
+// 已试过的组合跨轮记录，避免重复浪费尝试次数。
+function trialComboKey(ids: number[]): string {
+    return [...ids].sort((a: number, b: number) => a - b).join(',');
+}
+
+function enumerateCombos(pool: number[], need: number): number[][] {
+    const out: number[][] = [];
+    const pick: number[] = [];
+    const walk = (start: number) => {
+        if (out.length > TRIAL_MAX_COMBOS) return;
+        if (pick.length === need) { out.push([...pick]); return; }
+        for (let i = start; i < pool.length; i++) {
+            pick.push(pool[i]);
+            walk(i + 1);
+            pick.pop();
+        }
+    };
+    walk(0);
+    return out;
+}
+
+async function autoTrial(): Promise<string> {
+    const overview = await service.getRecipeRaw();
+    const progressMap = new Map<number, any>();
+    for (const p of service.recipeList(overview)) progressMap.set(toNum(p.dish_id), p);
+    let attempts = 0;
+    for (const dishRow of cfg.dishes) {
+        if (attempts >= TRIAL_ATTEMPTS_PER_RUN) break;
+        const dishId = toNum(dishRow.dish_id);
+        if ((blockedTrial.get(dishId) || 0) > Date.now()) continue;
+        const progress = progressMap.get(dishId);
+        const state = toNum(progress?.recipe_state);
+        if (state === 2 || state === 4) continue;
+        const dish = service.decorateDish(dishRow, progress);
+        const need = toNum(dish.ingredientCount);
+        const pool: number[] = (dish.candidateIngredients || []).map((x: any) => toNum(x)).filter(Boolean);
+        if (need <= 0 || pool.length <= need) continue;
+        const dishName = String(dish.name || dishId);
+        let matched: number[] | null = null;
+        // ① 失败次数已够，可直接揭示配方提示（服务端线索食材）。
+        if (progress?.trial_progress?.can_reveal) {
+            try {
+                const reply = await execute('revealRecipe', { dishId });
+                const ids = (reply?.ingredient_ids || []).map((x: any) => toNum(x)).filter(Boolean);
+                if (ids.length >= need) {
+                    const r = await execute('trialRecipe', { dishId, ingredient_ids: ids.slice(0, need) });
+                    if (r?.matched) matched = ids.slice(0, need);
+                }
+            } catch (error) { blockedTrial.set(dishId, Date.now() + 30 * 60_000); noteError(`试配揭示(${dishName})`, error); continue; }
+        }
+        // ② 小候选池穷举（跳过已试组合）。
+        if (!matched) {
+            const tried = trialTried.get(dishId) || new Set<string>();
+            trialTried.set(dishId, tried);
+            const combos = enumerateCombos(pool, need);
+            if (combos.length > TRIAL_MAX_COMBOS) continue;
+            for (const combo of combos) {
+                if (attempts >= TRIAL_ATTEMPTS_PER_RUN) break;
+                const key = trialComboKey(combo);
+                if (tried.has(key)) continue;
+                tried.add(key);
+                attempts++;
+                try {
+                    const r = await execute('trialRecipe', { dishId, ingredient_ids: combo });
+                    if (r?.matched) { matched = combo; break; }
+                } catch (error) {
+                    blockedTrial.set(dishId, Date.now() + 30 * 60_000);
+                    noteError(`试配(${dishName})`, error);
+                    break;
+                }
+                await sleep(300);
+            }
+        }
+        if (!matched) continue;
+        // 命中配方立即研发；研发失败只屏蔽研发，不影响已解锁的配方。
+        log('餐厅', `试配命中 ${dishName}（${matched.join('+')}），开始研发`, { module: 'restaurant', event: 'restaurant_trial', result: 'ok' });
+        try {
+            await execute('researchRecipe', { dishId });
+            return dishName;
+        } catch (error) {
+            blockedResearch.set(dishId, Date.now() + 30 * 60_000);
+            noteError(`研发(${dishName})`, error);
+            return dishName;
         }
     }
     return '';
@@ -671,6 +766,9 @@ async function run(): Promise<void> {
             }
             if (enabled('restaurant_auto_restock')) {
                 try { const n = await autoRestock(restaurant, Number(auto?.restaurant_restock_threshold_percent) || 20); if (n) actions.push(`补货${n}`); } catch (error) { noteError('补货', error); }
+            }
+            if (enabled('restaurant_auto_trial')) {
+                try { const n = await autoTrial(); if (n) actions.push(`试配解锁:${n}`); } catch (error) { noteError('试配', error); }
             }
             if (enabled('restaurant_auto_research')) {
                 try { const n = await autoResearch(); if (n) actions.push(`研发${n}`); } catch (error) { noteError('研发', error); }
