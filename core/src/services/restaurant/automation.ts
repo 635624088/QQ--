@@ -20,7 +20,8 @@ let lastCycleLogAt = 0;
 let lastSimulatedOrderAt = 0;
 let simulateBackoffUntil = 0;
 let lastSimulateWarnAt = 0;
-const SIMULATE_MAX_PLACES = 3;
+const SIMULATE_MAX_PLACES = 7;
+const SIMULATE_BATCH_SIZE = 4;
 const blockedResearch = new Map<number, number>();
 const studyBlocked = new Map<number, number>();
 const skinBlocked = new Map<number, number>();
@@ -87,20 +88,32 @@ async function autoOrders(restaurant: any): Promise<number> {
 
 // 客户端不在线时服务端不会推送顾客下单事件；按餐厅配置模拟顾客到店下单，
 // 让无人值守时也能持续产生真实订单、消耗库存并获得经验与美食金币。
+// 席位上限跟随大厅实际摆放的桌椅数（最多 7 席），每轮最多补足 4 单以贴合服务端流控窗口。
+function tablePlaceCount(restaurant: any): number {
+    const furnitures = Array.isArray(restaurant?.layout?.furnitures) ? restaurant.layout.furnitures : [];
+    const count = furnitures.filter((row: any) => {
+        const config = cfg.getRestaurantFurniture(toNum(row?.item_id));
+        return config?.furniture_type === '桌椅' || toNum(row?.item_id) === 18010001;
+    }).length;
+    return Math.min(SIMULATE_MAX_PLACES, Math.max(1, count));
+}
+
 async function autoSimulateOrders(restaurant: any): Promise<number> {
     if (Date.now() < simulateBackoffUntil || Date.now() - lastSimulatedOrderAt < 5000) return 0;
+    const maxPlaces = tablePlaceCount(restaurant);
     const open = Array.isArray(restaurant?.open_orders) ? restaurant.open_orders : [];
-    if (open.length >= SIMULATE_MAX_PLACES) return 0;
+    if (open.length >= maxPlaces) return 0;
     const occupied = new Set(open.map((row: any) => toNum(row.place_id)));
-    let placeId = 0;
-    for (let place = 1; place <= SIMULATE_MAX_PLACES; place++) {
-        if (!occupied.has(place)) { placeId = place; break; }
+    const placeIds: number[] = [];
+    for (let place = 1; place <= maxPlaces && placeIds.length < SIMULATE_BATCH_SIZE; place++) {
+        if (!occupied.has(place)) placeIds.push(place);
     }
-    if (!placeId) return 0;
+    if (!placeIds.length) return 0;
+    const ts = Date.now();
     const reply = await execute('processOrders', {
-        orders: [{ place_id: placeId, client_order_id: Date.now() }],
+        orders: placeIds.map((place, index) => ({ place_id: place, client_order_id: ts + index })),
         checkoutOrderIds: [],
-        timestamp: Date.now(),
+        timestamp: ts,
     });
     const accepted = Array.isArray(reply?.accepted_orders) ? reply.accepted_orders.length : 0;
     const rejected = Array.isArray(reply?.rejected_orders) ? reply.rejected_orders.length : 0;
