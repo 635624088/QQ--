@@ -29,7 +29,7 @@ let timer: number | undefined
 function dishName(id: any) {
   const num = Number(id) || 0
   if (!num) return '—'
-  return dishes.value.find((row: any) => Number(row.dishId) === num)?.name || `菜品 #${num}`
+  return (data.value?.dishes || []).find((row: any) => Number(row.dishId) === num)?.name || `菜品 #${num}`
 }
 function formatAssetCount(value: any) {
   return Number(value || 0).toLocaleString('zh-CN')
