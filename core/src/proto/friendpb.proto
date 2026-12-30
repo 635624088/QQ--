@@ -4,6 +4,7 @@ package gamepb.friendpb;
 
 import "avatarframepb.proto";
 import "weatherpb.proto";
+import "restaurantpb.proto";
 
 // ============ 好友农场摘要信息 ============
 message Plant {
@@ -54,6 +55,7 @@ message GameFriend {
     int64 last_active_time = 19;
     gamepb.weatherpb.WeatherStatus weather = 20;
     BigFarmStatus big_farm_status = 23;
+    FriendRestaurant restaurant = 101;
     // field 11 reserved
     // Illustrated illustrated = 12;  // 略
     // repeated AvatarFrame equip_avatar_frames = 13;  // 略
@@ -62,6 +64,12 @@ message GameFriend {
 message FriendIllustrated {
     int64 current = 1;
     int64 target = 2;
+}
+
+message FriendRestaurant {
+    gamepb.restaurantpb.RestaurantBrief restaurant = 1;
+    gamepb.restaurantpb.StudyFriendBrief study = 2;
+    gamepb.restaurantpb.SocialFriendBrief social = 3;
 }
 
 message FriendTitle {
@@ -94,6 +102,19 @@ message GetAllReply {
     repeated GameFriend game_friends = 1;
     // repeated Invitation invitations = 2;  // 略
     int64 application_count = 3;
+    repeated BlockedPlayer blocked_players = 4;
+    repeated BlockedPlayer blocked_by_players = 5;
+    int32 global_scene_id = 6;
+}
+
+message BlockedPlayer {
+    int64 gid = 1;
+    string name = 2;
+    string avatar_url = 3;
+    int64 level = 4;
+    int64 blocked_at = 5;
+    string open_id = 6;
+    int32 host_type = 7;
 }
 
 // --- 获取指定游戏好友 (通过GID列表) ---

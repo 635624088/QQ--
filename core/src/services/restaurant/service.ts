@@ -180,7 +180,10 @@ async function getRecipesData(): Promise<any> {
         settings: overview?.settings || null,
         dishes: dishCatalog(overview),
         cuisines: cfg.cuisines,
-        ingredients: cfg.ingredients,
+        ingredients: (cfg.ingredients || []).map((row: any) => ({
+            ...row,
+            image: getItemImageById(toNum(row.ingredient_id)),
+        })),
     };
 }
 

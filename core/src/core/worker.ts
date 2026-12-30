@@ -1488,7 +1488,7 @@ function syncStatus(force: boolean = false): void {
         restaurantRemainSec,
         restaurantIntervalSec: Math.max(5, Number(automation?.restaurant_check_seconds || 20)),
         restaurantRestockPercent: Number(automation?.restaurant_restock_threshold_percent || 30),
-        restaurantLastAt: Number(restaurantState.lastAt || 0),
+        restaurantLastAt: Number(restaurantState.lastFinishAt || restaurantState.lastAt || 0),
         restaurantPaused: !!restaurantState.doneToday,
         restaurantDeferred: restaurantDeferredUntil > nowMs,
         restaurantSimulateEnabled: automation?.restaurant_auto_simulate_orders !== false,

@@ -13,6 +13,7 @@ const mall = require('./mall');
 
 let nextCheckAt = 0;
 let lastRunAt = 0;
+let lastFinishAt = 0;
 let busyUntil = 0;
 let busyLoggedAt = 0;
 let placementBlockedUntil = 0;
@@ -39,10 +40,10 @@ function enabled(key: string): boolean {
     return auto?.[key] !== false;
 }
 
-function getRoutineState(): { doneToday: boolean, nextCheckAt: number, lastAt: number } {
+function getRoutineState(): { doneToday: boolean, nextCheckAt: number, lastAt: number, lastFinishAt: number } {
     const auto: any = getAutomation();
     const any = SWITCH_KEYS.some(key => auto?.[key] !== false);
-    return { doneToday: !any, nextCheckAt, lastAt: lastRunAt };
+    return { doneToday: !any, nextCheckAt, lastAt: lastRunAt, lastFinishAt };
 }
 
 function nextRunAt(): number {
@@ -245,16 +246,32 @@ function chooseJob(overview: any): number {
     return 1;
 }
 
+function candidateScore(row: any): number {
+    const buffs = Array.isArray(row?.buffs) ? row.buffs : [];
+    const buffScore = buffs.reduce((sum: number, buff: any) => sum + toNum(buff.effect_value) * Math.max(1, toNum(buff.grade)), 0);
+    const shopScore = Math.min(500, toNum(row?.shop?.build_score) / 20);
+    return buffScore + shopScore;
+}
+
 async function autoHire(): Promise<number> {
     const overview = await execute('getEmployOverview');
     const worker = overview?.employer_state || {};
     const staffs = worker.staffs || [];
-    if (toNum(worker.max_staffs) > 0 && staffs.length >= toNum(worker.max_staffs)) return 0;
+    const maxStaffs = toNum(worker.max_staffs);
+    const nowSec = getServerTimeSec();
+    // 即将/已经到期的店员可由最优候选补位，其余满员时不重复雇佣。
+    const expiring = staffs.filter((row: any) => {
+        const endAt = toNum(row.end_at);
+        return endAt > 0 && endAt <= nowSec + 300;
+    }).length;
+    if (maxStaffs > 0 && staffs.length - expiring >= maxStaffs) return 0;
     const reply = await execute('getStaffCandidates', {});
     const candidates = Array.isArray(reply?.candidates) ? reply.candidates : [];
-    const available = candidates.filter((row: any) => toNum(row.state) === 1 && toNum(row.target?.gid) > 0 && (row.hire_costs || []).length);
-    const candidate = available.find((row: any) => toNum(row.target?.source) === 2) || available[0];
-    if (!candidate) return 0;
+    const available = candidates.filter((row: any) =>
+        (toNum(row.state) === 1 || toNum(row.state) === 2)
+        && toNum(row.target?.gid) > 0 && (row.hire_costs || []).length);
+    if (!available.length) return 0;
+    const candidate = available.sort((a: any, b: any) => candidateScore(b) - candidateScore(a))[0];
     const target = {
         source: toNum(candidate.target?.source) || 1,
         target_id: toNum(candidate.target.gid),
@@ -264,6 +281,10 @@ async function autoHire(): Promise<number> {
         cfg_id: toNum(candidate.cfg_id),
     };
     await execute('hireStaff', { targets: [target] });
+    const buffNames = (candidate.buffs || []).map((b: any) => b.name).filter(Boolean).join('、');
+    log('餐厅', `自动雇佣最优店员 ${candidate.target?.name || candidate.target.gid}（${buffNames || '无特殊加成'}）`, {
+        module: 'restaurant', event: 'restaurant_hire', result: 'ok', score: candidateScore(candidate),
+    });
     return 1;
 }
 
@@ -353,31 +374,38 @@ async function autoPlaceFurniture(restaurant: any, inventoryReply: any): Promise
     const existing = placed.find((row: any) => furnitureOf(row.item_id)?.furniture_type === '桌椅')?.placement;
     const zoneId = toNum(existing?.zone_id) || 102;
     const direction = toNum(existing?.direction) || 2;
-    let attempts = 0;
-    for (const pos of schemeTablePositions().slice(0, 4)) {
-        const key = `${pos.x}:${pos.y}`;
-        if (occupied.has(key)) continue;
-        const directions = [...new Set([pos.direction, direction])].filter(value => Number.isFinite(value));
-        for (const dir of directions) {
-            if (++attempts > 6) return 0;
-            const change = {
-                added: [{
-                    instance_id: toNum(candidate.instance_id),
-                    item_id: toNum(candidate.item_id),
-                    placement: { zone_id: zoneId, position_x: pos.x, position_y: pos.y, direction: dir },
-                }],
-            };
-            try {
-                await saveLayoutWithPreview(toNum(layout.layout_id), String(layout.name || ''), change);
-                log('餐厅', `自动摆放桌椅 (${pos.x},${pos.y})`, { module: 'restaurant', event: 'restaurant_build', result: 'ok' });
-                return 1;
-            } catch (error) {
-                if (isBusyError(error)) { noteError('自动摆放', error); return 0; }
-            }
+    const expansion = restaurant?.expansion || {};
+    const maxX = Math.max(toNum(expansion.x), ...placed.map((row: any) => toNum(row.placement?.position_x) + 2), 12);
+    const maxY = Math.max(toNum(expansion.y), ...placed.map((row: any) => toNum(row.placement?.position_y) + 2), 12);
+    const free: Array<{ x: number, y: number }> = [];
+    for (let y = 0; y < maxY; y++) {
+        for (let x = 0; x < maxX; x++) {
+            if (!occupied.has(`${x}:${y}`)) free.push({ x, y });
+        }
+    }
+    // 随机洗牌后在空位中逐个尝试，只新增当前桌椅，不改动任何已有座位。
+    for (let i = free.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [free[i], free[j]] = [free[j], free[i]];
+    }
+    for (const pos of free.slice(0, 12)) {
+        const change = {
+            added: [{
+                instance_id: toNum(candidate.instance_id),
+                item_id: toNum(candidate.item_id),
+                placement: { zone_id: zoneId, position_x: pos.x, position_y: pos.y, direction },
+            }],
+        };
+        try {
+            await saveLayoutWithPreview(toNum(layout.layout_id), String(layout.name || ''), change);
+            log('餐厅', `自动摆放桌椅 (${pos.x},${pos.y})`, { module: 'restaurant', event: 'restaurant_build', result: 'ok' });
+            return 1;
+        } catch (error) {
+            if (isBusyError(error)) { noteError('自动摆放', error); return 0; }
         }
     }
     placementBlockedUntil = Date.now() + 10 * 60_000;
-    log('餐厅', '自动摆放未找到服务端接受的桌位，10 分钟后再试', { module: 'restaurant', event: 'restaurant_build', result: 'none' });
+    log('餐厅', '自动摆放未找到服务端接受的空位，10 分钟后再试', { module: 'restaurant', event: 'restaurant_build', result: 'none' });
     return 0;
 }
 
@@ -581,7 +609,9 @@ async function claimEvents(): Promise<number> {
         for (const event of events) {
             if (!event?.id) continue;
             for (const task of event.tasks || []) {
-                if (toNum(task.status) !== 2) continue;
+                // 1.19.0.8 餐厅任务活动：1 进行中 / 2 或 3 可领取 / 4 未解锁
+                const status = toNum(task.status);
+                if (status !== 2 && status !== 3) continue;
                 const key = `${event.id}:task:${task.taskId}`;
                 if (attempted.has(key)) continue;
                 attempted.add(key);
@@ -715,6 +745,8 @@ async function run(): Promise<void> {
         });
     } catch (error: any) {
         noteError('自动巡查', error);
+    } finally {
+        lastFinishAt = Date.now();
     }
 }
 

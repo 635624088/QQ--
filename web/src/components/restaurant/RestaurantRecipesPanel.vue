@@ -28,7 +28,20 @@ const trialDish = ref<any>(null)
 const trialPicked = ref<number[]>([])
 const trialResult = ref<any>(null)
 const ingredients = computed<any[]>(() => data.value?.ingredients || [])
-const ingredientName = (id: number) => ingredients.value.find((x: any) => Number(x.ingredient_id) === Number(id))?.name || `食材 #${id}`
+const ingredientById = computed(() => {
+  const map = new Map<number, any>()
+  for (const row of ingredients.value) map.set(Number(row.ingredient_id), row)
+  return map
+})
+const ingredientName = (id: number) => ingredientById.value.get(Number(id))?.name || `食材 #${id}`
+const ingredientImage = (id: number) => String(ingredientById.value.get(Number(id))?.image || '')
+const ingredientIcon = (id: number) => {
+  const name = String(ingredientById.value.get(Number(id))?.name || '')
+  if (/肉|猪|牛|羊|鸡|鸭|鱼|虾|蟹|蛋|排骨/.test(name)) return '🥩'
+  if (/米|面|粉|麦|稻/.test(name)) return '🍚'
+  if (/椒|姜|蒜|葱|盐|糖|油|酱|醋|茶|酒|香料/.test(name)) return '🧂'
+  return '🥬'
+}
 const trialCandidates = computed<number[]>(() => trialDish.value?.candidateIngredients || [])
 const trialNeed = computed(() => Number(trialDish.value?.ingredientCount || 0))
 const trialProgress = computed<any>(() => trialDish.value?.trialProgress || null)
@@ -225,9 +238,13 @@ onMounted(() => { void load() })
               <span>候选食材（已选 {{ trialPicked.length }} / {{ trialNeed }}）</span>
               <span v-if="trialDish.hintCost">提示花费 {{ trialDish.hintCost }}</span>
             </div>
-            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              <button v-for="id in trialCandidates" :key="id" type="button" class="rounded-lg border px-2 py-1.5 text-left text-xs" :class="trialPicked.includes(Number(id)) ? 'border-amber-500 bg-amber-500 text-white' : 'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900'" @click="toggleIngredient(Number(id))">
-                {{ ingredientName(Number(id)) }}
+            <div class="grid grid-cols-3 gap-2 sm:grid-cols-5">
+              <button v-for="id in trialCandidates" :key="id" type="button" class="flex flex-col items-center gap-1 rounded-xl border p-2 text-center text-xs transition" :class="trialPicked.includes(Number(id)) ? 'border-amber-500 bg-amber-500 text-white shadow-sm' : 'border-gray-200 bg-white hover:border-amber-300 dark:border-gray-700 dark:bg-gray-900'" @click="toggleIngredient(Number(id))">
+                <span class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800">
+                  <img v-if="ingredientImage(Number(id))" :src="ingredientImage(Number(id))" :alt="ingredientName(Number(id))" class="h-full w-full object-contain">
+                  <span v-else class="text-xl">{{ ingredientIcon(Number(id)) }}</span>
+                </span>
+                <span class="w-full truncate">{{ ingredientName(Number(id)) }}</span>
               </button>
             </div>
           </div>

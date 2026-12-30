@@ -45,7 +45,7 @@ onMounted(() => { void load() })
       </div>
       <div v-if="error" class="farm-card rounded-2xl p-4 text-sm text-red-600" role="alert">{{ error }}</div>
       <div v-if="loadingPage === 'items' && !data" class="farm-card rounded-2xl p-8 text-center text-sm text-gray-500"><span class="i-svg-spinners-90-ring-with-bg mr-2 inline-block" />正在读取餐厅道具…</div>
-      <EmptyState v-else-if="data && !items.length" title="背包里没有餐厅可用道具" description="在商城或活动获得外卖、餐厅垃圾、鲜花等道具后会显示在这里" icon="i-carbon-box" />
+      <EmptyState v-else-if="data && !items.length" title="背包里没有餐厅可用道具" description="已核对背包：当前确实没有外卖、餐厅垃圾等可用道具；完成「开业大吉」等餐厅任务领取奖励后会自动显示在这里" icon="i-carbon-box" />
       <section v-else-if="data" class="farm-card rounded-2xl p-4 sm:p-5">
         <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           <article v-for="item in items" :key="item.itemId" class="rounded-xl border border-gray-200 p-3 dark:border-gray-700">

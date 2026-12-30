@@ -14,7 +14,8 @@ const { currentAccountId } = storeToRefs(accountStore)
 const { pages, loadingPage, busy, error } = storeToRefs(restaurantStore)
 const data = computed(() => pages.value.study)
 const records = computed<any[]>(() => data.value?.records || [])
-const friends = computed<any[]>(() => data.value?.friends || [])
+const friends = computed<any[]>(() => [...(data.value?.friends || [])].sort((a: any, b: any) =>
+  Number(!!b.restaurant?.canStudy) - Number(!!a.restaurant?.canStudy)))
 const dishes = computed<any[]>(() => data.value?.dishes || [])
 const hostLearners = computed<any[]>(() => data.value?.hostLearners?.learners || [])
 const candidateHost = ref<any>(null)
@@ -110,7 +111,7 @@ onMounted(() => { void load() })
           <div v-else class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             <article v-for="friend in friends" :key="friend.gid" class="rounded-xl border border-gray-200 p-3 dark:border-gray-700">
               <div class="flex items-center gap-2"><strong>{{ friend.remark || friend.name }}</strong><span class="text-xs text-gray-500">Lv.{{ friend.restaurant.level }} · {{ friend.restaurant.name }}</span></div>
-              <div class="mt-1 text-xs text-gray-500">可偷师：{{ friend.restaurant.canStudy ? '是' : '否' }} · 空位 {{ friend.restaurant.receptionFree || 0 }} · 可蹭饭：{{ friend.restaurant.canMooch ? '是' : '否' }}</div>
+              <div class="mt-1 text-xs text-gray-500"><span :class="friend.restaurant.canStudy ? 'font-semibold text-emerald-600' : ''">可偷师：{{ friend.restaurant.canStudy ? '是' : '否' }}</span> · 空位 {{ friend.restaurant.receptionFree || 0 }} · 可蹭饭：{{ friend.restaurant.canMooch ? '是' : '否' }}</div>
               <div class="mt-2 flex flex-wrap gap-2"><NButton size="tiny" type="primary" :disabled="busy || !friend.restaurant.canStudy" @click="openCandidates(friend)">查看可学菜品</NButton><NButton size="tiny" :disabled="busy || !friend.restaurant.canMooch" @click="mooch(friend)">蹭饭</NButton><NButton size="tiny" :disabled="busy || !friend.restaurant.canCleanTrash" @click="cleanFriend(friend)">清垃圾</NButton></div>
             </article>
           </div>

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import api, { getApiErrorMessage } from '@/api'
+import { useStatusStore } from '@/stores/status'
 
 export type RestaurantPage = 'overview' | 'tasks' | 'recipes' | 'staff' | 'build' | 'study' | 'events' | 'items'
 
@@ -12,9 +13,11 @@ export const useRestaurantStore = defineStore('restaurant', () => {
   const notice = ref('')
   let owner = ''
   let generation = 0
+  let lastAutoRefreshAt = 0
 
   function reset(accountId = '') {
     generation++
+    lastAutoRefreshAt = 0
     owner = accountId
     pages.value = {}
     loadingPage.value = ''
@@ -105,6 +108,17 @@ export const useRestaurantStore = defineStore('restaurant', () => {
   function clearNotice() {
     notice.value = ''
   }
+
+  // 每轮自动巡查完成后后端会更新 restaurantLastAt；自动刷新已打开的餐厅页面，无需手动点刷新。
+  watch(() => useStatusStore().status?.nextChecks?.restaurantLastAt, async (at: any) => {
+    const ts = Number(at || 0)
+    const accountId = owner
+    if (!ts || !accountId || ts === lastAutoRefreshAt) return
+    lastAutoRefreshAt = ts
+    for (const page of Object.keys(pages.value)) {
+      await load(accountId, page as RestaurantPage, true)
+    }
+  })
 
   return { pages, loadingPage, busy, error, notice, reset, load, operate, claimEvents, clearNotice }
 })
