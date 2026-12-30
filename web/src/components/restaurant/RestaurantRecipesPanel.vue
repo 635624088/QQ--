@@ -54,8 +54,19 @@ const filtered = computed(() => dishes.value.filter((dish) => {
   return true
 }))
 const slots = computed(() => [...mainSlots.value, ...sideSlots.value])
-const stateText = (dish: any) => ['未知', '可研发', '已掌握', '等级不足', '研发中'][Number(dish.recipeState)] || '未知'
-const stateClass = (dish: any) => Number(dish.recipeState) === 2 ? 'text-green-600' : Number(dish.recipeState) === 4 ? 'text-amber-600' : Number(dish.recipeState) === 1 ? 'text-blue-600' : 'text-gray-400'
+const stateText = (dish: any) => {
+  // recipe_state 0 = 服务端未下发 = 未解锁（等级/菜系条件未满足），不可试配
+  const state = Number(dish.recipeState)
+  if (state === 0) return '未解锁'
+  return ['未知', '可研发', '已掌握', '等级不足', '研发中'][state] || '未知'
+}
+const stateClass = (dish: any) => {
+  const state = Number(dish.recipeState)
+  if (state === 0) return 'text-gray-400'
+  return state === 2 ? 'text-green-600' : state === 4 ? 'text-amber-600' : state === 1 ? 'text-blue-600' : 'text-gray-400'
+}
+// 只有服务端下发了该菜谱（recipe_state !== 0）才可试配/研发
+const unlocked = (dish: any) => Number(dish.recipeState) !== 0
 function slotName(slot: any) { return `${slot.slot_type === 1 ? '主餐' : '配餐'}槽 ${slot.slot_id}` }
 
 async function load(force = true) { if (currentAccountId.value) await restaurantStore.load(currentAccountId.value, 'recipes', force) }
@@ -226,10 +237,11 @@ onMounted(() => { void load() })
             <div v-if="dish.cond" class="mt-1 text-[11px] text-gray-400">{{ dish.cond }}</div>
             <div v-if="dish.researchProgress" class="mt-2 text-xs text-amber-600">研发中 · 结束 {{ new Date(Number(dish.researchProgress.endAtMs)).toLocaleString() }}</div>
             <div class="mt-2 flex flex-wrap gap-2">
-              <NButton v-if="Number(dish.recipeState) !== 2 && Number(dish.recipeState) !== 4 && Number(dish.ingredientCount) > 0" size="tiny" :disabled="busy" @click="openTrial(dish)">试配</NButton>
+              <NButton v-if="unlocked(dish) && Number(dish.recipeState) !== 2 && Number(dish.recipeState) !== 4 && Number(dish.ingredientCount) > 0" size="tiny" :disabled="busy" @click="openTrial(dish)">试配</NButton>
               <NButton v-if="Number(dish.recipeState) === 1" size="tiny" type="primary" :disabled="busy" @click="research(dish)">研发</NButton>
               <NButton v-if="Number(dish.recipeState) === 4" size="tiny" :disabled="busy" @click="speedUp(dish)">加速</NButton>
               <NButton v-if="Number(dish.recipeState) === 2" size="tiny" :disabled="busy" @click="replaceDish(dish)">上架 / 替换</NButton>
+              <span v-if="!unlocked(dish)" class="self-center text-[11px] text-gray-400">达到解锁条件后可试配</span>
             </div>
           </article>
         </div>

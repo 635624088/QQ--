@@ -32,6 +32,11 @@ const blockedTrial = new Map<number, number>();
 const trialTried = new Map<number, Set<string>>();
 const TRIAL_ATTEMPTS_PER_RUN = 40;
 const TRIAL_MAX_COMBOS = 600;
+// 研发会一次性吃掉大量美食金币（炝黄瓜 40600、凉拌折耳根 21700…），
+// 余额要留给补货/装修/雇佣，所以研发只在「扣掉后仍有余量」时才发起。
+const RESEARCH_COIN_RESERVE = 5000;
+let restaurantLevel = 0;
+let restaurantDecorLevel = 0;
 
 const SWITCH_KEYS = [
     'restaurant_auto_orders', 'restaurant_auto_simulate_orders', 'restaurant_auto_restock', 'restaurant_auto_research',
@@ -175,12 +180,13 @@ async function autoResearch(): Promise<string> {
         if (!dish) continue;
         const costs = cfg.parseRestaurantCosts(dish.research_cost);
         const cost = costs.find((entry: any) => entry.id === 1034)?.count || 0;
-        if (cost > balance) continue;
+        // 金币护栏：扣掉研发费后要留出运营资金，否则金币被一道高价菜掏空，补货/装修都没钱。
+        if (cost > balance - RESEARCH_COIN_RESERVE) continue;
         try {
             const reply = await execute('researchRecipe', { dishId });
             const state = toNum(reply?.recipe?.recipe_state);
             if (state === 4) {
-                log('餐厅', `开始研发 ${dish.name}`, { module: 'restaurant', event: 'restaurant_research', result: 'ok' });
+                log('餐厅', `开始研发 ${dish.name}（花费 ${cost} 美食金币）`, { module: 'restaurant', event: 'restaurant_research', result: 'ok' });
                 return dish.name;
             }
         } catch (error) {
@@ -220,13 +226,23 @@ async function autoTrial(): Promise<string> {
     const progressMap = new Map<number, any>();
     for (const p of service.recipeList(overview)) progressMap.set(toNum(p.dish_id), p);
     let attempts = 0;
-    for (const dishRow of cfg.dishes) {
-        if (attempts >= TRIAL_ATTEMPTS_PER_RUN) break;
-        const dishId = toNum(dishRow.dish_id);
-        if ((blockedTrial.get(dishId) || 0) > Date.now()) continue;
-        const progress = progressMap.get(dishId);
+    // 只处理服务端下发了菜谱条目的菜：服务端只下发「已解锁」的菜（其余 450 道本地配置
+    // 里 state=0，不在 progress 中），遍历全表会对着不存在的菜反复试配，刷 1054204/1054206。
+    // 之后再按配置的解锁条件（餐厅等级/装修等级）二次过滤，只试配当前等级真正可研发的菜。
+    const candidates = service.recipeList(overview).filter((progress: any) => {
+        const dishId = toNum(progress?.dish_id);
         const state = toNum(progress?.recipe_state);
-        if (state === 2 || state === 4) continue;
+        if (!dishId || state === 2 || state === 4) return false;
+        const dish = cfg.getRestaurantDish(dishId);
+        if (!dish) return false;
+        const cond = cfg.parseRestaurantCondition(dish.cond);
+        if (cond.restaurantLevel && restaurantLevel < cond.restaurantLevel) return false;
+        if (cond.decorLevel && restaurantDecorLevel < cond.decorLevel) return false;
+        return true;
+    });
+    for (const progress of candidates) {
+        const dishId = toNum(progress?.dish_id);
+        const dishRow = cfg.getRestaurantDish(dishId);
         const dish = service.decorateDish(dishRow, progress);
         const need = toNum(dish.ingredientCount);
         const pool: number[] = (dish.candidateIngredients || []).map((x: any) => toNum(x)).filter(Boolean);
@@ -270,6 +286,16 @@ async function autoTrial(): Promise<string> {
         if (!matched) continue;
         // 命中配方立即研发；研发失败只屏蔽研发，不影响已解锁的配方。
         log('餐厅', `试配命中 ${dishName}（${matched.join('+')}），开始研发`, { module: 'restaurant', event: 'restaurant_trial', result: 'ok' });
+        // 研发要花美食金币：余额不足时只保留已解锁的配方，等金币够了由 autoResearch 接手。
+        const researchCost = cfg.parseRestaurantCosts(cfg.getRestaurantDish(dishId)?.research_cost)
+            .find((entry: any) => entry.id === 1034)?.count || 0;
+        const coinBalance = await getItemBalance(1034);
+        if (researchCost > coinBalance - RESEARCH_COIN_RESERVE) {
+            log('餐厅', `${dishName} 配方已解锁，但美食金币不足（需 ${researchCost}，余 ${coinBalance}），暂缓研发`, {
+                module: 'restaurant', event: 'restaurant_research', result: 'warn',
+            });
+            return dishName;
+        }
         try {
             await execute('researchRecipe', { dishId });
             return dishName;
@@ -757,6 +783,8 @@ async function run(): Promise<void> {
         await inScene(async (sceneRestaurant) => {
             let restaurant = sceneRestaurant || await execute('getRestaurant').then((reply: any) => reply?.restaurant || null);
             if (!restaurant) return;
+            restaurantLevel = toNum(restaurant?.profile?.level);
+            restaurantDecorLevel = toNum(restaurant?.score?.decor_level);
             const actions: string[] = [];
             if (enabled('restaurant_auto_orders')) {
                 try { const n = await autoOrders(restaurant); if (n) actions.push(`上菜/结账${n}`); } catch (error) { noteError('上菜', error); }
