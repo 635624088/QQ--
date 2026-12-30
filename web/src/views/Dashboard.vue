@@ -213,17 +213,21 @@ function formatBucketTime(item: any) {
 // Next Check Countdown
 const nextFarmCheck = ref('--:--:--')
 const nextFriendCheck = ref('--:--:--')
+const nextRestaurantCheck = ref('--:--:--')
 const localUptime = ref(0)
 let localNextFarmRemainSec = 0
 let localNextFriendRemainSec = 0
+let localNextRestaurantRemainSec = 0
 let farmQuiet = false
 let friendQuiet = false
+let restaurantPaused = false
 
 function updateCountdowns() {
   // Update uptime
   if (!status.value?.connection?.connected) {
     nextFarmCheck.value = '账号未登录'
     nextFriendCheck.value = '账号未登录'
+    nextRestaurantCheck.value = '账号未登录'
   }
   else {
     localUptime.value++
@@ -248,6 +252,17 @@ function updateCountdowns() {
     else {
       nextFriendCheck.value = '巡查中...'
     }
+
+    if (restaurantPaused) {
+      nextRestaurantCheck.value = '已暂停'
+    }
+    else if (localNextRestaurantRemainSec > 0) {
+      localNextRestaurantRemainSec--
+      nextRestaurantCheck.value = formatDuration(localNextRestaurantRemainSec)
+    }
+    else {
+      nextRestaurantCheck.value = '巡查中...'
+    }
   }
 }
 
@@ -267,6 +282,8 @@ watch(() => status.value?.nextChecks, (nextChecks) => {
       ?? nextChecks.helpQuiet
       ?? nextChecks.stealQuiet
       ?? false
+    localNextRestaurantRemainSec = nextChecks.restaurantRemainSec || 0
+    restaurantPaused = !!nextChecks.restaurantPaused
     updateCountdowns() // Update immediately
   }
 }, { immediate: true })
@@ -741,6 +758,15 @@ useIntervalFn(updateCountdowns, 1000)
               </div>
               <div class="text-lg tabular-nums font-bold">
                 {{ nextFriendCheck }}
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                <span class="i-carbon-restaurant text-lg text-amber-500" />
+                <span>餐厅</span>
+              </div>
+              <div class="text-lg tabular-nums font-bold">
+                {{ nextRestaurantCheck }}
               </div>
             </div>
           </div>

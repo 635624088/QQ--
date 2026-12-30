@@ -20,6 +20,7 @@ let lastCycleLogAt = 0;
 let lastSimulatedOrderAt = 0;
 let simulateBackoffUntil = 0;
 let lastSimulateWarnAt = 0;
+let simulatePlaceCursor = 1;
 const SIMULATE_MAX_PLACES = 7;
 const SIMULATE_BATCH_SIZE = 4;
 const blockedResearch = new Map<number, number>();
@@ -38,10 +39,10 @@ function enabled(key: string): boolean {
     return auto?.[key] !== false;
 }
 
-function getRoutineState(): { doneToday: boolean, nextCheckAt: number } {
+function getRoutineState(): { doneToday: boolean, nextCheckAt: number, lastAt: number } {
     const auto: any = getAutomation();
     const any = SWITCH_KEYS.some(key => auto?.[key] !== false);
-    return { doneToday: !any, nextCheckAt };
+    return { doneToday: !any, nextCheckAt, lastAt: lastRunAt };
 }
 
 function nextRunAt(): number {
@@ -105,10 +106,14 @@ async function autoSimulateOrders(restaurant: any): Promise<number> {
     if (open.length >= maxPlaces) return 0;
     const occupied = new Set(open.map((row: any) => toNum(row.place_id)));
     const placeIds: number[] = [];
-    for (let place = 1; place <= maxPlaces && placeIds.length < SIMULATE_BATCH_SIZE; place++) {
+    // 轮转选位：避免流控配额总是被 1~4 号桌吃掉，让 5~7 号也能公平轮到顾客。
+    const start = Math.min(Math.max(1, simulatePlaceCursor), maxPlaces);
+    for (let offset = 0; offset < maxPlaces && placeIds.length < SIMULATE_BATCH_SIZE; offset++) {
+        const place = ((start - 1 + offset) % maxPlaces) + 1;
         if (!occupied.has(place)) placeIds.push(place);
     }
     if (!placeIds.length) return 0;
+    simulatePlaceCursor = (placeIds[placeIds.length - 1] % maxPlaces) + 1;
     const ts = Date.now();
     const reply = await execute('processOrders', {
         orders: placeIds.map((place, index) => ({ place_id: place, client_order_id: ts + index })),

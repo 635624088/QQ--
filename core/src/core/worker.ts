@@ -1471,6 +1471,11 @@ function syncStatus(force: boolean = false): void {
     const visitStrategy = require('../services/friend/visit-strategy');
     const friendQuiet = !!visitStrategy.inFriendQuietHours();
     const farmQuiet = !!visitStrategy.inFarmQuietHours();
+    const restaurantState = restaurantAutomation.getRoutineState();
+    const restaurantWaitMs = Math.max(Number(restaurantState.nextCheckAt || 0), restaurantDeferredUntil);
+    const restaurantRemainSec = Number.isFinite(restaurantWaitMs) && restaurantWaitMs > nowMs
+        ? Math.max(0, Math.ceil((restaurantWaitMs - nowMs) / 1000)) : 0;
+    const automation: any = getAutomation();
     fullStats.nextChecks = {
         farmRemainSec,
         helpRemainSec: friendRemainSec,
@@ -1480,9 +1485,16 @@ function syncStatus(force: boolean = false): void {
         friendQuiet,
         helpQuiet: friendQuiet,
         stealQuiet: friendQuiet,
+        restaurantRemainSec,
+        restaurantIntervalSec: Math.max(5, Number(automation?.restaurant_check_seconds || 20)),
+        restaurantRestockPercent: Number(automation?.restaurant_restock_threshold_percent || 30),
+        restaurantLastAt: Number(restaurantState.lastAt || 0),
+        restaurantPaused: !!restaurantState.doneToday,
+        restaurantDeferred: restaurantDeferredUntil > nowMs,
+        restaurantSimulateEnabled: automation?.restaurant_auto_simulate_orders !== false,
     };
 
-    fullStats.automation = getAutomation();
+    fullStats.automation = automation;
     fullStats.preferredSeed = getPreferredSeed();
     fullStats.levelProgress = expProgress;
     fullStats.levelForecast = require('../services/level-forecast').getLevelForecast(

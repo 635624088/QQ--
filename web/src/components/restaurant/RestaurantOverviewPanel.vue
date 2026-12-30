@@ -4,6 +4,7 @@ import { storeToRefs } from 'pinia'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import RunLogCard from '@/components/RunLogCard.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import RestaurantCheckSchedulePanel from '@/components/restaurant/RestaurantCheckSchedulePanel.vue'
 import RestaurantTablesPanel from '@/components/restaurant/RestaurantTablesPanel.vue'
 import { useAccountStore } from '@/stores/account'
 import { useRestaurantStore } from '@/stores/restaurant'
@@ -166,6 +167,7 @@ onBeforeUnmount(() => { if (timer) window.clearInterval(timer) })
       <EmptyState v-else-if="data && !current" title="餐厅尚未开业" description="在游戏内完成餐厅开业后，再返回这里读取" icon="i-carbon-restaurant" />
 
       <template v-else-if="data">
+        <RestaurantCheckSchedulePanel />
         <RestaurantTablesPanel :tables="data.tables || []" :extra-orders="data.extraOrders || []" :stats="data.tableStats" :bounds="data.tableBounds" :now="now" />
         <div class="grid gap-4 lg:grid-cols-2">
           <section class="farm-card rounded-2xl p-4 sm:p-5">
