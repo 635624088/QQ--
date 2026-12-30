@@ -68,6 +68,7 @@ onMounted(() => { void load() })
           <p class="mt-1 text-xs text-gray-500">自动切换餐厅场景并连续处理顾客订单、补货、任务、研究和装修；新增桌椅、升级和扩建会循环执行到资源或条件不足为止。</p>
           <div class="mt-4 grid gap-3 sm:grid-cols-2">
             <BaseSwitch v-model="model.automation.restaurant_auto_orders" label="自动上菜 / 结账" />
+            <BaseSwitch v-model="model.automation.restaurant_auto_simulate_orders" label="自动迎客下单（无需打开游戏，无人值守经营）" />
             <BaseSwitch v-model="model.automation.restaurant_auto_restock" label="自动补货（消耗食材）" />
             <BaseSwitch v-model="model.automation.restaurant_auto_research" label="自动研发菜品（消耗美食金币）" />
             <BaseSwitch v-model="model.automation.restaurant_auto_study" label="自动偷师（好友餐厅）" />

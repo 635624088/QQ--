@@ -17,12 +17,16 @@ let busyUntil = 0;
 let busyLoggedAt = 0;
 let placementBlockedUntil = 0;
 let lastCycleLogAt = 0;
+let lastSimulatedOrderAt = 0;
+let simulateBackoffUntil = 0;
+let lastSimulateWarnAt = 0;
+const SIMULATE_MAX_PLACES = 3;
 const blockedResearch = new Map<number, number>();
 const studyBlocked = new Map<number, number>();
 const skinBlocked = new Map<number, number>();
 
 const SWITCH_KEYS = [
-    'restaurant_auto_orders', 'restaurant_auto_restock', 'restaurant_auto_research',
+    'restaurant_auto_orders', 'restaurant_auto_simulate_orders', 'restaurant_auto_restock', 'restaurant_auto_research',
     'restaurant_auto_study', 'restaurant_auto_staff_claim', 'restaurant_auto_hire',
     'restaurant_auto_use_takeout', 'restaurant_event_claim', 'restaurant_auto_tasks', 'restaurant_auto_daily_gift', 'restaurant_auto_build', 'restaurant_auto_skin', 'restaurant_auto_share',
 ];
@@ -79,6 +83,36 @@ async function autoOrders(restaurant: any): Promise<number> {
     if (!work.orders.length && !work.checkouts.length) return 0;
     await execute('processOrders', { orders: work.orders, checkoutOrderIds: work.checkouts, timestamp: Date.now() });
     return work.orders.length + work.checkouts.length;
+}
+
+// 客户端不在线时服务端不会推送顾客下单事件；按餐厅配置模拟顾客到店下单，
+// 让无人值守时也能持续产生真实订单、消耗库存并获得经验与美食金币。
+async function autoSimulateOrders(restaurant: any): Promise<number> {
+    if (Date.now() < simulateBackoffUntil || Date.now() - lastSimulatedOrderAt < 5000) return 0;
+    const open = Array.isArray(restaurant?.open_orders) ? restaurant.open_orders : [];
+    if (open.length >= SIMULATE_MAX_PLACES) return 0;
+    const occupied = new Set(open.map((row: any) => toNum(row.place_id)));
+    let placeId = 0;
+    for (let place = 1; place <= SIMULATE_MAX_PLACES; place++) {
+        if (!occupied.has(place)) { placeId = place; break; }
+    }
+    if (!placeId) return 0;
+    const reply = await execute('processOrders', {
+        orders: [{ place_id: placeId, client_order_id: Date.now() }],
+        checkoutOrderIds: [],
+        timestamp: Date.now(),
+    });
+    const accepted = Array.isArray(reply?.accepted_orders) ? reply.accepted_orders.length : 0;
+    const rejected = Array.isArray(reply?.rejected_orders) ? reply.rejected_orders.length : 0;
+    if (accepted) lastSimulatedOrderAt = Date.now();
+    if (rejected && !accepted) {
+        simulateBackoffUntil = Date.now() + 30_000;
+        if (Date.now() - lastSimulateWarnAt > 60_000) {
+            lastSimulateWarnAt = Date.now();
+            log('餐厅', `模拟顾客下单被拒绝 ${rejected} 单，30 秒后再试`, { module: 'restaurant', event: 'restaurant_simulate', result: 'warn' });
+        }
+    }
+    return accepted;
 }
 
 async function autoRestock(restaurant: any, thresholdPercent: number): Promise<number> {
@@ -572,6 +606,9 @@ async function run(): Promise<void> {
             const actions: string[] = [];
             if (enabled('restaurant_auto_orders')) {
                 try { const n = await autoOrders(restaurant); if (n) actions.push(`上菜/结账${n}`); } catch (error) { noteError('上菜', error); }
+                if (enabled('restaurant_auto_simulate_orders') && Date.now() >= busyUntil) {
+                    try { const n = await autoSimulateOrders(restaurant); if (n) actions.push(`迎客下单${n}`); } catch (error) { noteError('模拟下单', error); }
+                }
             }
             if (enabled('restaurant_auto_restock')) {
                 try { const n = await autoRestock(restaurant, Number(auto?.restaurant_restock_threshold_percent) || 20); if (n) actions.push(`补货${n}`); } catch (error) { noteError('补货', error); }
@@ -652,9 +689,8 @@ async function run(): Promise<void> {
                 });
             } else if (startedAt - lastCycleLogAt >= 15_000) {
                 lastCycleLogAt = startedAt;
-                const work = orderWork(restaurant);
-                const pendingOrders = work.orders.length + work.checkouts.length;
-                log('餐厅', `自动巡查完成：暂无可执行动作（待上菜/结账 ${pendingOrders}，耗时 ${(elapsedMs / 1000).toFixed(1)}s）`, {
+                const pendingOrders = (Array.isArray(restaurant?.open_orders) ? restaurant.open_orders : []).length;
+                log('餐厅', `自动巡查完成：暂无可执行动作（在途订单 ${pendingOrders}，耗时 ${(elapsedMs / 1000).toFixed(1)}s）`, {
                     module: 'restaurant', event: 'restaurant_auto', result: 'none', elapsedMs, pendingOrders,
                 });
             }

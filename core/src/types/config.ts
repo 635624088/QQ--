@@ -17,6 +17,7 @@ export type FertilizerLandType = 'blue-crystal' | 'purple-gold' | 'gold' | 'blac
 
 export interface RestaurantAutomationConfig {
   restaurant_auto_orders: boolean;
+  restaurant_auto_simulate_orders: boolean;
   restaurant_auto_restock: boolean;
   restaurant_auto_research: boolean;
   restaurant_auto_study: boolean;

@@ -39,6 +39,7 @@ export interface AutomationConfig {
   ranch_coop_cub_priority?: number[]
   ranch_shed_cub_priority?: number[]
   restaurant_auto_orders?: boolean
+  restaurant_auto_simulate_orders?: boolean
   restaurant_auto_restock?: boolean
   restaurant_auto_research?: boolean
   restaurant_auto_study?: boolean
@@ -211,6 +212,7 @@ function createDefaultSettings(): SettingsState {
     friendQuietHours: { enabled: false, start: '23:00', end: '07:00', continueFarm: true },
     automation: {
       restaurant_auto_orders: true,
+      restaurant_auto_simulate_orders: true,
       restaurant_auto_restock: true,
       restaurant_auto_research: true,
       restaurant_auto_study: true,
