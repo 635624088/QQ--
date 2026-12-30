@@ -26,6 +26,7 @@ const SIMULATE_MAX_PLACES = 7;
 const SIMULATE_BATCH_SIZE = 4;
 const blockedResearch = new Map<number, number>();
 const studyBlocked = new Map<number, number>();
+let studyBlockedNoticeAt = 0;
 const skinBlocked = new Map<number, number>();
 
 const SWITCH_KEYS = [
@@ -219,6 +220,17 @@ async function autoStudy(): Promise<string> {
             const message = String(error?.message || error || '');
             if (message.includes('1054102') || message.includes('非双向好友') || message.includes('已拉黑')) {
                 studyBlocked.set(hostGid, Date.now() + 6 * 60 * 60_000);
+                continue;
+            }
+            // 1054114：需先进入对方餐厅场景才能读取可偷师菜品；协议端暂不模拟进店，限频避免每轮刷屏。
+            if (message.includes('1054114') || message.includes('不在对方餐厅内')) {
+                studyBlocked.set(hostGid, Date.now() + 30 * 60_000);
+                if (Date.now() - studyBlockedNoticeAt > 10 * 60_000) {
+                    studyBlockedNoticeAt = Date.now();
+                    log('餐厅', '自动偷师需先进入好友餐厅场景，暂跳过（好友页仍显示可偷师好友）', {
+                        module: 'restaurant', event: 'restaurant_study', result: 'none',
+                    });
+                }
                 continue;
             }
             noteError('偷师', error);
@@ -609,9 +621,8 @@ async function claimEvents(): Promise<number> {
         for (const event of events) {
             if (!event?.id) continue;
             for (const task of event.tasks || []) {
-                // 1.19.0.8 餐厅任务活动：1 进行中 / 2 或 3 可领取 / 4 未解锁
-                const status = toNum(task.status);
-                if (status !== 2 && status !== 3) continue;
+                // 1.19.0.8 餐厅任务活动：1 进行中 / 2 可领取 / 3 已领取 / 4 未解锁
+                if (toNum(task.status) !== 2) continue;
                 const key = `${event.id}:task:${task.taskId}`;
                 if (attempted.has(key)) continue;
                 attempted.add(key);

@@ -16,7 +16,7 @@ const data = computed(() => pages.value.events)
 const events = computed<any[]>(() => data.value?.events || [])
 const growthFunds = computed<any[]>(() => data.value?.growthFunds || [])
 const inviteEvents = computed<any[]>(() => data.value?.inviteEvents || [])
-const taskName = (status: any) => ({ 1: '进行中', 2: '可领取', 3: '可领取', 4: '未解锁' } as Record<number, string>)[Number(status)] || '未知'
+const taskName = (status: any) => ({ 1: '进行中', 2: '可领取', 3: '已领取', 4: '未解锁' } as Record<number, string>)[Number(status)] || '未知'
 const tierName = (status: any) => ({ 1: '未达成', 2: '可领取', 3: '已领取' } as Record<number, string>)[Number(status)] || '未知'
 const formatTime = (seconds: any) => { const n = Number(seconds || 0); return n ? new Date(n * 1000).toLocaleString() : '长期' }
 
@@ -71,7 +71,7 @@ onMounted(() => { void load() })
               <div v-if="!event.tasks?.length" class="text-xs text-gray-500">没有任务</div>
               <div v-else class="space-y-2">
                 <div v-for="task in event.tasks" :key="task.taskId" class="rounded-xl border border-gray-200 p-3 text-sm dark:border-gray-700">
-                  <div class="flex items-start justify-between gap-2"><span>{{ task.desc }}</span><span class="shrink-0 text-xs" :class="Number(task.status) === 2 || Number(task.status) === 3 ? 'text-green-600' : 'text-gray-500'">{{ taskName(task.status) }}</span></div>
+                  <div class="flex items-start justify-between gap-2"><span>{{ task.desc }}</span><span class="shrink-0 text-xs" :class="Number(task.status) === 2 ? 'text-green-600' : 'text-gray-500'">{{ taskName(task.status) }}</span></div>
                   <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"><div class="h-full rounded-full bg-amber-500" :style="{ width: `${task.target ? Math.min(100, Number(task.progress) / Number(task.target) * 100) : 0}%` }" /></div>
                   <div class="mt-1 text-xs text-gray-500">{{ task.progress || 0 }} / {{ task.target || 0 }} · 奖励 {{ (task.rewards || []).map((reward: any) => `${reward.name}×${reward.count}`).join('、') || '-' }}</div>
                 </div>
