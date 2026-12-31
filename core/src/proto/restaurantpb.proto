@@ -1260,3 +1260,37 @@ message UpgradeFurnitureReply {
 message UpgradeFurnitureRequest {
     int64 instance_id = 1;
 }
+
+// ==== 场景进出（visitpb.VisitService）：进入好友的餐厅场景，用于偷师/查看好友餐厅 ====
+message EnterSceneRequest {
+    int64 host_gid = 1;
+    int32 global_scene_id = 2;  // 餐厅固定为 3
+    int32 reason = 3;           // 2 = 好友
+    int32 host_type = 5;
+}
+
+message EnterSceneReply {
+    int32 global_scene_id = 1;
+}
+
+message LeaveSceneRequest {
+    int64 host_gid = 1;
+    int32 global_scene_id = 2;
+    int32 host_type = 4;
+}
+
+message LeaveSceneReply {}
+
+// ==== 背包（itempb.ItemService）：读取餐厅场景下的货币与道具 ====
+message GetBagRequest {
+    int32 global_scene_id = 1;  // 餐厅固定为 3
+    int64 tab_id = 2;
+}
+
+message GetBagReply {
+    repeated corepb.Item physical_items = 1;
+    repeated corepb.Item virtual_items = 2;
+    int64 max_grid_num = 3;
+    int64 curr_grid_num = 4;
+    int32 global_scene_id = 5;
+}

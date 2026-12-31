@@ -90,12 +90,54 @@ async function execute(action: string, input: any = {}): Promise<any> {
             const itemId = toNum(data.itemId ?? data.item_id);
             const count = Math.max(1, toNum(data.count) || 1);
             const metadata = getItemById(itemId);
-            const target = data.hostGid || data.host_gid || data.useConfigId || data.use_config_id
-                ? { host_gid: toNum(data.hostGid ?? data.host_gid) || toNum(getUserState().gid), use_config_id: toNum(data.useConfigId ?? data.use_config_id) } : undefined;
-            const request = types.UseRequest.create({ item: { id: itemId, count, uid: toNum(data.uid) }, target });
-            const body = types.UseRequest.encode(request).finish();
-            const { body: replyBody } = await sendMsgAsync('gamepb.itempb.ItemService', 'Use', body);
-            const reply = types.UseReply.decode(replyBody);
+            let uid = toNum(data.uid ?? data.itemUid);
+            if (!uid && itemId > 0) {
+                // 官方 ItemService.Use 对餐厅外卖与放置类道具要求携带背包条目 uid，未传时会报 1000020。
+                const bagReply = await rpc('bag', { global_scene_id: 3 }).catch(() => null);
+                const pool = [
+                    ...(Array.isArray(bagReply?.physical_items) ? bagReply.physical_items : []),
+                    ...(Array.isArray(bagReply?.virtual_items) ? bagReply.virtual_items : []),
+                ];
+                const matched = pool.find((entry: any) => toNum(entry?.id ?? entry?.item_id) === itemId && toNum(entry?.uid) > 0);
+                if (matched) uid = toNum(matched.uid);
+            }
+            const hostGid = toNum(data.hostGid ?? data.host_gid);
+            const useConfigId = toNum(data.useConfigId ?? data.use_config_id);
+            const hasTarget = !!(hostGid || useConfigId || data.useConfigId !== undefined || data.use_config_id !== undefined);
+            const effectiveHostGid = hostGid || toNum(getUserState().gid);
+            const itemPayload: Record<string, any> = uid > 0 ? { id: itemId, count, uid } : { id: itemId, count };
+            const targetCandidates: Array<Record<string, any> | undefined> = [];
+            if (hasTarget) {
+                targetCandidates.push({ host_gid: effectiveHostGid, use_config_id: useConfigId });
+                if (useConfigId === 0) {
+                    targetCandidates.push({ host_gid: effectiveHostGid });
+                } else if (hostGid > 0) {
+                    targetCandidates.push({ host_gid: effectiveHostGid, use_config_id: 0 });
+                    targetCandidates.push({ host_gid: effectiveHostGid });
+                }
+            } else {
+                targetCandidates.push(undefined);
+                if (effectiveHostGid > 0) {
+                    targetCandidates.push({ host_gid: effectiveHostGid, use_config_id: 0 });
+                }
+            }
+            let reply: any = null;
+            let lastError: any = null;
+            for (const target of targetCandidates) {
+                try {
+                    const request = types.UseRequest.create({ item: itemPayload, target });
+                    const body = types.UseRequest.encode(request).finish();
+                    const { body: replyBody } = await sendMsgAsync('gamepb.itempb.ItemService', 'Use', body);
+                    reply = types.UseReply.decode(replyBody);
+                    break;
+                } catch (cause: any) {
+                    lastError = cause;
+                    const text = `${cause?.code ?? ''} ${cause?.message || cause || ''}`;
+                    // 只有 1000020（参数组合不对）才换候选重试，其他错误直接抛出。
+                    if (!text.includes('1000020')) throw cause;
+                }
+            }
+            if (!reply) throw lastError;
             return { reply, metadata };
         }
         default: throw Object.assign(new Error(`未知餐厅操作: ${action}`), { code: 'INVALID_ACTION' });

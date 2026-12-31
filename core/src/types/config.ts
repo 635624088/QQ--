@@ -20,6 +20,17 @@ export interface RestaurantAutomationConfig {
   restaurant_auto_simulate_orders: boolean;
   restaurant_auto_restock: boolean;
   restaurant_auto_research: boolean;
+  restaurant_auto_speed_research: boolean;
+  restaurant_auto_clean_social: boolean;
+  restaurant_auto_trust_check: boolean;
+  restaurant_auto_friend_interact: boolean;
+  restaurant_auto_send_flower: boolean;
+  restaurant_flower_friend_gids: string[];
+  restaurant_check_min_seconds: number;
+  restaurant_check_max_seconds: number;
+  restaurant_quiet_enabled: boolean;
+  restaurant_quiet_start: string;
+  restaurant_quiet_end: string;
   restaurant_auto_trial: boolean;
   restaurant_auto_study: boolean;
   restaurant_auto_staff_claim: boolean;

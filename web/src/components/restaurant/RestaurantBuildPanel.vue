@@ -3,6 +3,7 @@ import { NButton } from 'naive-ui/es/button'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, watch } from 'vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import RestaurantRoomView2D5 from './RestaurantRoomView2D5.vue'
 import { useAccountStore } from '@/stores/account'
 import { useRestaurantStore } from '@/stores/restaurant'
 import { useToastStore } from '@/stores/toast'
@@ -81,6 +82,11 @@ onMounted(() => { void load() })
               <div class="mt-2"><NButton v-if="!product.unlocked" size="tiny" :disabled="busy" @click="buyLayout(product)">购买</NButton></div>
             </article>
           </div>
+        </section>
+        <section class="farm-card rounded-2xl p-4 sm:p-5">
+          <h4 class="mb-3 font-bold">2.5D 房间布置 <small class="font-normal text-gray-500">等距视图 · 桌位按用餐状态着色</small></h4>
+          <EmptyState v-if="!placed.length" title="当前布局没有家具" description="摆放桌椅、灶台等家具后即可看到 2.5D 房间效果" icon="i-carbon-furniture" />
+          <RestaurantRoomView2D5 v-else :furnitures="placed" :furniture-configs="furnitureConfig" :expansion="expansion" />
         </section>
         <section class="farm-card rounded-2xl p-4 sm:p-5">
           <h4 class="mb-3 font-bold">当前布局家具 <small class="font-normal text-gray-500">{{ activeLayout?.name || '当前布局' }} · {{ placed.length }} 件</small></h4>

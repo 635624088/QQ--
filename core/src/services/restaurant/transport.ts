@@ -66,21 +66,50 @@ const ROUTES: Record<string, [string, string, string, string]> = {
     previewEvictLearner: ['RestaurantStudyService', 'PreviewEvictLearner', 'PreviewEvictLearnerRequest', 'PreviewEvictLearnerReply'],
     evictLearner: ['RestaurantStudyService', 'EvictLearner', 'EvictLearnerRequest', 'EvictLearnerReply'],
     exposeLearner: ['RestaurantStudyService', 'ExposeLearner', 'ExposeLearnerRequest', 'ExposeLearnerReply'],
+    enterFriend: ['visitpb.VisitService', 'EnterScene', 'EnterSceneRequest', 'EnterSceneReply'],
+    leaveFriend: ['visitpb.VisitService', 'LeaveScene', 'LeaveSceneRequest', 'LeaveSceneReply'],
+    bag: ['itempb.ItemService', 'GetBag', 'GetBagRequest', 'GetBagReply'],
 };
 
 async function rpc(route: string, input: any = {}, writing = false): Promise<any> {
-    const [service, method, reqType, resType] = ROUTES[route];
-    if (!service) throw new Error(`未知餐厅接口: ${route}`);
+    const entry = ROUTES[route];
+    if (!entry) throw new Error(`未知餐厅接口: ${route}`);
+    const [service, method, reqType, resType] = entry;
     const req = types[`Rst${reqType}`];
     const res = types[`Rst${resType}`];
     if (!req || !res) throw new Error(`餐厅协议未加载: ${route}`);
     const body = req.encode(req.fromObject(input)).finish();
     const context = getAmbientSendContext();
-    const reply = await network.sendMsgAsync(`gamepb.restaurantpb.${service}`, method, body, {
-        beforeSend: () => context?.check(`gamepb.restaurantpb.${service}`, method) || null,
-        onSent: () => { if (writing) context?.onSent(`gamepb.restaurantpb.${service}`, method); },
+    const fullService = service.includes('.') ? `gamepb.${service}` : `gamepb.restaurantpb.${service}`;
+    const reply = await network.sendMsgAsync(fullService, method, body, {
+        beforeSend: () => context?.check(fullService, method) || null,
+        onSent: () => { if (writing) context?.onSent(fullService, method); },
     });
     return res.decode(reply.body);
+}
+
+/**
+ * 进入好友的餐厅场景执行一段逻辑，完成后自动离开。
+ * 偷师等操作必须先处于对方餐厅场景内，否则服务端会拒绝（1054114）。
+ */
+async function withFriendRestaurant<T>(hostGid: number, hostType: number, fn: () => Promise<T>): Promise<T> {
+    if (!hostGid || hostGid <= 0) return fn();
+    const enterInput: Record<string, number> = { host_gid: hostGid, global_scene_id: 3, reason: 2 };
+    const leaveInput: Record<string, number> = { host_gid: hostGid, global_scene_id: 3 };
+    if (hostType > 0) {
+        enterInput.host_type = hostType;
+        leaveInput.host_type = hostType;
+    }
+    await rpc('enterFriend', enterInput, true);
+    try {
+        return await fn();
+    } finally {
+        try {
+            await rpc('leaveFriend', leaveInput, true);
+        } catch {
+            // 离开好友餐厅失败不覆盖已完成的主操作结果
+        }
+    }
 }
 
 async function rpcActivity(method: 'List' | 'Operate', reqType: string, resType: string, input: any = {}): Promise<any> {
@@ -97,6 +126,7 @@ function isUnlocked(): boolean {
 }
 
 function inScene(run: (sceneRestaurant: any) => Promise<any>): Promise<any> {
+    // priority: true 让前台餐厅读取/操作优先于后台排队任务；若已在后台自动化锁内调用则按重入直接执行。
     return runExclusiveAutomationTask('restaurant.scene', async () => {
         if (!isUnlocked()) throw Object.assign(new Error('餐厅尚未解锁'), { code: 'RESTAURANT_LOCKED' });
         const previous = network.getUserState().globalSceneId;
@@ -109,16 +139,24 @@ function inScene(run: (sceneRestaurant: any) => Promise<any>): Promise<any> {
             return result;
         } finally {
             if (previous !== 3 && network.getWs() === socket) {
-                try {
-                    await runWithSendContext({ check: () => null, onSent: () => {} }, () => network.loginGameScene(previous));
-                } catch (error: any) {
-                    logWarn('餐厅', `恢复场景 ${previous} 失败：${error.message}`, { module: 'restaurant', event: 'restaurant_scene_restore' });
+                let restored = false;
+                let lastError: any;
+                for (let attempt = 0; attempt < 2 && !restored && network.getWs() === socket; attempt++) {
+                    try {
+                        await runWithSendContext({ check: () => null, onSent: () => {} }, () => network.loginGameScene(previous));
+                        restored = true;
+                    } catch (retryError: any) {
+                        lastError = retryError;
+                    }
+                }
+                if (!restored) {
+                    logWarn('餐厅', `恢复场景 ${previous} 失败：${lastError?.message || '未知错误'}`, { module: 'restaurant', event: 'restaurant_scene_restore' });
                     network.invalidateGameScene('餐厅操作结束后场景恢复未确认，需要重新登录');
                     if (result) Object.assign(result, { sceneRestored: false, refreshRequired: true, notice: '场景恢复未确认，账号需重新登录；请刷新核对操作结果' });
                 }
             }
         }
-    });
+    }, { priority: true });
 }
 
-module.exports = { rpc, rpcActivity, inScene, isUnlocked };
+module.exports = { rpc, rpcActivity, inScene, isUnlocked, withFriendRestaurant };

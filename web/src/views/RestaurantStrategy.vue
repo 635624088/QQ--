@@ -20,9 +20,17 @@ const ready = computed(() => !!currentAccountId.value && loadedAccountId.value =
 
 function syncFromStore() {
   model.value = settings.value ? JSON.parse(JSON.stringify(settings.value)) : { automation: {} }
+  // 送花好友 GID 以逗号分隔文本录入，读回时展开成一行文本
+  const gids = (model.value.automation as any)?.restaurant_flower_friend_gids
+  if (Array.isArray(gids)) (model.value.automation as any).restaurant_flower_friend_gids = gids.join(', ')
 }
 function restaurantAutomationOnly(automation: Record<string, unknown>) {
-  return Object.fromEntries(Object.entries(automation || {}).filter(([key]) => key.startsWith('restaurant_')))
+  const picked: Record<string, unknown> = Object.fromEntries(Object.entries(automation || {}).filter(([key]) => key.startsWith('restaurant_')))
+  // 送花好友 GID 文本 → 数组
+  const gids = picked.restaurant_flower_friend_gids
+  if (typeof gids === 'string') picked.restaurant_flower_friend_gids = gids.split(/[,，\s]+/).map((v: string) => v.trim()).filter(Boolean)
+  else if (Array.isArray(gids)) picked.restaurant_flower_friend_gids = gids.map((v: any) => String(v).trim()).filter(Boolean)
+  return picked
 }
 async function load() {
   error.value = ''
@@ -71,6 +79,7 @@ onMounted(() => { void load() })
             <BaseSwitch v-model="model.automation.restaurant_auto_simulate_orders" label="自动迎客下单（无需打开游戏，无人值守经营）" />
             <BaseSwitch v-model="model.automation.restaurant_auto_restock" label="自动补货（消耗食材）" />
             <BaseSwitch v-model="model.automation.restaurant_auto_research" label="自动研发菜品（消耗美食金币）" />
+            <BaseSwitch v-model="model.automation.restaurant_auto_speed_research" label="自动加速研发（消耗加速道具/金币，默认关闭）" />
             <BaseSwitch v-model="model.automation.restaurant_auto_trial" label="自动试配解锁配方（研发前置）" />
             <BaseSwitch v-model="model.automation.restaurant_auto_study" label="自动偷师（好友餐厅）" />
             <BaseSwitch v-model="model.automation.restaurant_auto_staff_claim" label="自动领取员工工资/奖励" />
@@ -82,9 +91,19 @@ onMounted(() => { void load() })
             <BaseSwitch v-model="model.automation.restaurant_auto_build" label="符合条件自动装修/扩建/家具升级" />
             <BaseSwitch v-model="model.automation.restaurant_auto_skin" label="自动使用/解锁最高装扮分家具皮肤（满足条件且余额足够）" />
             <BaseSwitch v-model="model.automation.restaurant_auto_share" label="自动领取餐厅每日分享礼包" />
+            <BaseSwitch v-model="model.automation.restaurant_auto_clean_social" label="自动清理餐厅社交物品与垃圾" />
+            <BaseSwitch v-model="model.automation.restaurant_auto_trust_check" label="自动应答员工信任检查（不耗道具）" />
+            <BaseSwitch v-model="model.automation.restaurant_auto_friend_interact" label="自动好友互动（进好友餐厅蹭饭/清垃圾）" />
+            <BaseSwitch v-model="model.automation.restaurant_auto_send_flower" label="自动送花（消耗鲜花道具，需填写好友 GID）" />
           </div>
           <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            <BaseSwitch v-model="model.automation.restaurant_quiet_enabled" label="启用免打扰时段（期间跳过偷师/送花/好友互动）" />
             <label class="flex flex-col gap-1 text-sm"><span>自动巡查间隔（秒，5–300）</span><input v-model.number="model.automation.restaurant_check_seconds" type="number" min="5" max="300" step="5" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900"></label>
+            <label class="flex flex-col gap-1 text-sm"><span>巡查间隔下限（秒，10–900）</span><input v-model.number="model.automation.restaurant_check_min_seconds" type="number" min="10" max="900" step="5" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900"></label>
+            <label class="flex flex-col gap-1 text-sm"><span>巡查间隔上限（秒，10–900）</span><input v-model.number="model.automation.restaurant_check_max_seconds" type="number" min="10" max="900" step="5" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900"></label>
+            <label class="flex flex-col gap-1 text-sm"><span>免打扰时段开始（HH:MM）</span><input v-model="model.automation.restaurant_quiet_start" type="time" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900"></label>
+            <label class="flex flex-col gap-1 text-sm"><span>免打扰时段结束（HH:MM）</span><input v-model="model.automation.restaurant_quiet_end" type="time" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900"></label>
+            <label class="flex flex-col gap-1 text-sm sm:col-span-2"><span>送花好友 GID（逗号分隔）</span><input v-model="model.automation.restaurant_flower_friend_gids" type="text" placeholder="例如：12345678,87654321" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900"></label>
             <label class="flex flex-col gap-1 text-sm"><span>库存低于（%）时补货</span><input v-model.number="model.automation.restaurant_restock_threshold_percent" type="number" min="1" max="100" class="rounded border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900"></label>
           </div>
           <p class="mt-3 text-xs text-gray-500">开关默认开启；每日任务、每日礼包、每日分享礼包、活动奖励和经营动作会自动领取/执行。餐厅金币、食材不足或商品解锁条件不满足时会自动跳过。皮肤只有在商品等级条件满足且预览保存费用足够时才解锁并保存。</p>

@@ -42,6 +42,17 @@ export interface AutomationConfig {
   restaurant_auto_simulate_orders?: boolean
   restaurant_auto_restock?: boolean
   restaurant_auto_research?: boolean
+  restaurant_auto_speed_research?: boolean
+  restaurant_auto_clean_social?: boolean
+  restaurant_auto_trust_check?: boolean
+  restaurant_auto_friend_interact?: boolean
+  restaurant_auto_send_flower?: boolean
+  restaurant_flower_friend_gids?: string[]
+  restaurant_check_min_seconds?: number
+  restaurant_check_max_seconds?: number
+  restaurant_quiet_enabled?: boolean
+  restaurant_quiet_start?: string
+  restaurant_quiet_end?: string
   restaurant_auto_trial?: boolean
   restaurant_auto_study?: boolean
   restaurant_auto_staff_claim?: boolean
@@ -216,6 +227,17 @@ function createDefaultSettings(): SettingsState {
       restaurant_auto_simulate_orders: true,
       restaurant_auto_restock: true,
       restaurant_auto_research: true,
+      restaurant_auto_speed_research: false,
+      restaurant_auto_clean_social: true,
+      restaurant_auto_trust_check: true,
+      restaurant_auto_friend_interact: true,
+      restaurant_auto_send_flower: false,
+      restaurant_flower_friend_gids: [],
+      restaurant_check_min_seconds: 20,
+      restaurant_check_max_seconds: 20,
+      restaurant_quiet_enabled: false,
+      restaurant_quiet_start: '01:00',
+      restaurant_quiet_end: '07:30',
       restaurant_auto_trial: true,
       restaurant_auto_study: true,
       restaurant_auto_staff_claim: true,

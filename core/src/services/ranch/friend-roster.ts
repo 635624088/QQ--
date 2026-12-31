@@ -79,9 +79,10 @@ export async function getRanchFriendList(checkpoint?: (completedBatch: boolean) 
     while (current.offset < Math.max(gids.length, 1)) {
         checkpoint?.(false);
         const batch = gids.slice(current.offset, current.offset + QQ_FRIEND_LIST_BATCH_SIZE);
+        // QQ 区 FriendService.GetAll 已废弃（1000020），没有已知 GID 时直接返回空名单，不再空撞旧接口。
         const rows = batch.length
             ? await fetchFriendsByGids(batch, 2)
-            : extractReplyFriends(await fetchAllFriendsForScene(2));
+            : (CONFIG.platform === 'qq' ? [] : extractReplyFriends(await fetchAllFriendsForScene(2)));
         assertRanchSession(socket);
         const requested = new Set(batch);
         const statusAtMs = Date.now();

@@ -2,8 +2,16 @@ export {};
 
 const { types } = require('../../utils/proto');
 const { rpc, rpcActivity, inScene, isUnlocked } = require('./transport');
-const { getServerTimeSec, toNum, log } = require('../../utils/utils');
+const { getServerTimeSec, toNum, toLong, log } = require('../../utils/utils');
 const { sendMsgAsync, getUserState } = require('../../utils/network');
+const { CONFIG } = require('../../config/config');
+const { getKnownFriendGids } = require('../../models/store');
+const {
+    QQ_FRIEND_LIST_BATCH_SIZE,
+    normalizeFriendGids,
+    dedupeFriendsByGid,
+    syncKnownFriendGidsFromRecentVisitors,
+} = require('../friend/gid-manager');
 const warehouse = require('../warehouse');
 const cfg = require('../../config/restaurantConfig');
 const { getItemById, getItemImageById } = require('../../config/gameConfig');
@@ -112,30 +120,122 @@ function filterValidFriends(reply: any): any[] {
     });
 }
 
-async function getFriendsRaw(): Promise<any[]> {
+/**
+ * 拉取餐厅场景（scene=3）的好友名单。
+ *
+ * QQ 区与微信区接口不同：QQ 的 FriendService.GetAll 会直接报 1000020 请求参数错误，
+ * 必须先有好友 gid 列表，再分批调用 GetGameFriends 逐批取详情；
+ * 微信区仍走 GetAll 全量拉取。
+ */
+async function fetchRestaurantFriendsReply(toPlain: boolean): Promise<any[]> {
+    const mapReply = (reply: any) => {
+        if (!toPlain) return filterValidFriends(reply);
+        const plainReply = types.GetAllFriendsReply.toObject(reply, { longs: Number, enums: Number, defaults: true, arrays: true, objects: true });
+        return filterValidFriends(plainReply);
+    };
+    const finalize = (rawFriends: any[]) => dedupeFriendsByGid(rawFriends);
+    if (CONFIG.platform === 'qq') {
+        const selfGid = toNum(getUserState()?.gid);
+        let gids = normalizeFriendGids(getKnownFriendGids()).filter((gid: number) => gid !== selfGid);
+        if (!gids.length) {
+            // 好友 gid 库为空时，先从最近访客同步一批再重试。
+            await safe(() => syncKnownFriendGidsFromRecentVisitors(false, 'low'), undefined);
+            gids = normalizeFriendGids(getKnownFriendGids()).filter((gid: number) => gid !== selfGid);
+        }
+        if (!gids.length) return [];
+        const rows: any[] = [];
+        for (let i = 0; i < gids.length; i += QQ_FRIEND_LIST_BATCH_SIZE) {
+            const batch = gids.slice(i, i + QQ_FRIEND_LIST_BATCH_SIZE);
+            const body = types.GetGameFriendsRequest.encode(types.GetGameFriendsRequest.create({
+                gids: batch.map((gid: number) => toLong(gid)),
+                global_scene_id: 3,
+            })).finish();
+            const { body: replyBody } = await sendMsgAsync('gamepb.friendpb.FriendService', 'GetGameFriends', body);
+            const reply = types.GetAllFriendsReply.decode(replyBody);
+            rows.push(...mapReply(reply));
+        }
+        return finalize(rows);
+    }
     const body = types.GetAllFriendsRequest.encode(types.GetAllFriendsRequest.create({ global_scene_id: 3 })).finish();
     const { body: replyBody } = await sendMsgAsync('gamepb.friendpb.FriendService', 'GetAll', body);
     const reply = types.GetAllFriendsReply.decode(replyBody);
-    return filterValidFriends(reply);
+    return finalize(mapReply(reply));
+}
+
+async function getFriendsRaw(): Promise<any[]> {
+    return fetchRestaurantFriendsReply(false);
 }
 
 async function getFriendsPlain(): Promise<any[]> {
-    const body = types.GetAllFriendsRequest.encode(types.GetAllFriendsRequest.create({ global_scene_id: 3 })).finish();
-    const { body: replyBody } = await sendMsgAsync('gamepb.friendpb.FriendService', 'GetAll', body);
-    const reply = types.GetAllFriendsReply.decode(replyBody);
-    const valid = new Set(filterValidFriends(reply).map((friend: any) => toNum(friend.gid)));
-    const plain = types.GetAllFriendsReply.toObject(reply, { longs: Number, enums: Number, defaults: true, arrays: true, objects: true });
-    return (plain.game_friends || []).filter((friend: any) => valid.has(toNum(friend.gid)));
+    return fetchRestaurantFriendsReply(true);
 }
 
 function levelInfo(level: number) {
     return cfg.getRestaurantLevelInfo(level) || {};
 }
 
+/**
+ * 把 RecipeProgressOverview.recipes 展开为 [{ dishId, progress }]。
+ *
+ * 服务端把 dish_id 放在 map 的「键」上，value.dish_id 只是可选的冗余字段。
+ * protobufjs 在 keepCase 下解析 int64 映射键时，会把键退化成「8 字节小端原始字节串」
+ * （例如 1001 被解成 "\xE9\x03\x00\x00\x00\x00\x00\x00"），直接用键会得到 NaN；
+ * 而只读 value.dish_id 又会在服务端留 0 时丢失整道菜 —— 两者都会让面板显示「未解锁」。
+ * 这里兼容三种键形态，并以键为权威；键与 value.dish_id 冲突的行直接丢弃，避免错配。
+ */
+function decodeInt64MapKey(key: any): number {
+    if (typeof key === 'number' && Number.isFinite(key)) return key;
+    if (typeof key !== 'string' || key.length === 0) return 0;
+    if (/^\d+$/.test(key)) return Number(key);
+    const buf = Buffer.from(key, 'binary');
+    if (buf.length >= 8) {
+        const lo = buf.readUInt32LE(0);
+        const hi = buf.readInt32LE(4);
+        const value = hi * 0x100000000 + (lo >>> 0);
+        if (Number.isFinite(value) && value > 0) return value;
+    }
+    const n = Number(key);
+    return Number.isFinite(n) ? n : 0;
+}
+
+function recipeEntries(overview: any): Array<{ dishId: number; progress: any }> {
+    const recipes = overview?.recipes;
+    if (!recipes) return [];
+    const out: Array<{ dishId: number; progress: any }> = [];
+    const seen = new Set<number>();
+    const push = (dishId: number, progress: any) => {
+        if (!Number.isSafeInteger(dishId) || dishId <= 0 || seen.has(dishId)) return;
+        seen.add(dishId);
+        out.push({ dishId, progress });
+    };
+    if (Array.isArray(recipes)) {
+        // 极少数情况按 repeated 下发；此时只能依赖 value.dish_id。
+        for (const p of recipes) push(toNum(p?.dish_id), p);
+        return out;
+    }
+    for (const [key, p] of Object.entries(recipes as Record<string, any>)) {
+        if (!p) continue;
+        const idFromKey = decodeInt64MapKey(key);
+        const idFromValue = toNum((p as any)?.dish_id);
+        if (idFromKey > 0 && idFromValue > 0 && idFromValue !== idFromKey) continue;
+        push(idFromKey > 0 ? idFromKey : idFromValue, p);
+    }
+    return out;
+}
+
 function recipeList(overview: any): any[] {
-    const recipes = overview?.recipes || {};
-    const entries = Array.isArray(recipes) ? recipes : Object.values(recipes);
-    return entries.map((row: any) => row).filter(Boolean);
+    // 统一成带正确 dish_id 的行，供研发/偷师/熟练度/试配等逻辑按 row.dish_id 匹配。
+    return recipeEntries(overview).map((entry) => {
+        const row: any = entry.progress;
+        if (!row || typeof row !== 'object') return null;
+        if (toNum(row.dish_id) === entry.dishId) return row;
+        try {
+            row.dish_id = entry.dishId;
+            return row;
+        } catch {
+            return { ...row, dish_id: entry.dishId };
+        }
+    }).filter(Boolean);
 }
 
 function decorateDish(row: any, progress?: any) {
@@ -374,23 +474,112 @@ function buildTableViews(restaurant: any, nowMs: number): any {
     };
 }
 
+/**
+ * 餐厅四币体系：美食金币(1034) / 厨师券(1036) / 时钟券(1035) / 钻石(1004)。
+ *
+ * 优先读餐厅场景（scene=3）的背包；钻石为农牧餐共用货币，场景背包里没有时
+ * 回退到农场背包，并缓存 30 秒避免每次都额外补拉一次背包。
+ */
+const DIAMOND_CACHE_TTL_MS = 30_000;
+let cachedDiamondBalance: { value: number; fetchedAt: number } | null = null;
+
+function extractRestaurantCurrencies(items: any[]): { foodCoin: number; chefTicket: number; clockSeconds: number; diamond: number; seenIds: Set<number> } {
+    let foodCoin = 0;
+    let chefTicket = 0;
+    let clockSeconds = 0;
+    let diamond = 0;
+    const seenIds = new Set<number>();
+    for (const item of items) {
+        const id = toNum(item?.id ?? item?.item_id);
+        const count = toNum(item?.count);
+        if (!id) continue;
+        seenIds.add(id);
+        if (id === 1034) foodCoin += count;
+        else if (id === 1036) chefTicket += count;
+        else if (id === 1035) clockSeconds += count;
+        else if (id === 1004) diamond += count;
+    }
+    return { foodCoin, chefTicket, clockSeconds, diamond, seenIds };
+}
+
+async function readRestaurantCurrencies(scene3Reply?: any): Promise<{ foodCoin: number; chefTicket: number; clockSeconds: number; diamond: number }> {
+    const reply = scene3Reply !== undefined ? scene3Reply : await safe(() => rpc('bag', { global_scene_id: 3 }), null);
+    const sceneItems = reply
+        ? [...(Array.isArray(reply.virtual_items) ? reply.virtual_items : []), ...(Array.isArray(reply.physical_items) ? reply.physical_items : [])]
+        : [];
+    const primary = extractRestaurantCurrencies(sceneItems);
+    if (primary.seenIds.has(1004)) cachedDiamondBalance = { value: primary.diamond, fetchedAt: Date.now() };
+    if (!reply || !primary.seenIds.has(1004)) {
+        if (reply && cachedDiamondBalance && Date.now() - cachedDiamondBalance.fetchedAt < DIAMOND_CACHE_TTL_MS) {
+            return { foodCoin: primary.foodCoin, chefTicket: primary.chefTicket, clockSeconds: primary.clockSeconds, diamond: cachedDiamondBalance.value };
+        }
+        const farmBag = await safe(() => warehouse.getBag(), null);
+        const farmItems = farmBag ? warehouse.getBagItems(farmBag) : [];
+        const fallback = extractRestaurantCurrencies(farmItems);
+        if (fallback.seenIds.has(1004)) cachedDiamondBalance = { value: fallback.diamond, fetchedAt: Date.now() };
+        if (!reply) {
+            return { foodCoin: fallback.foodCoin, chefTicket: fallback.chefTicket, clockSeconds: fallback.clockSeconds, diamond: fallback.diamond };
+        }
+        return {
+            foodCoin: primary.seenIds.has(1034) ? primary.foodCoin : fallback.foodCoin,
+            chefTicket: primary.seenIds.has(1036) ? primary.chefTicket : fallback.chefTicket,
+            clockSeconds: primary.seenIds.has(1035) ? primary.clockSeconds : fallback.clockSeconds,
+            diamond: primary.seenIds.has(1004) ? primary.diamond : fallback.diamond,
+        };
+    }
+    return { foodCoin: primary.foodCoin, chefTicket: primary.chefTicket, clockSeconds: primary.clockSeconds, diamond: primary.diamond };
+}
+
+/** 读取餐厅场景内某个道具/货币的余额（优先场景背包，回退农场背包）。 */
+async function getRestaurantItemBalance(itemId: number): Promise<number> {
+    const targetId = toNum(itemId);
+    if (!targetId) return 0;
+    const reply = await safe(() => rpc('bag', { global_scene_id: 3 }), null);
+    if (reply) {
+        const all = [
+            ...(Array.isArray(reply.virtual_items) ? reply.virtual_items : []),
+            ...(Array.isArray(reply.physical_items) ? reply.physical_items : []),
+        ];
+        const matched = all.filter((item: any) => toNum(item?.id ?? item?.item_id) === targetId);
+        if (matched.length) return matched.reduce((sum: number, item: any) => sum + toNum(item?.count), 0);
+    }
+    try {
+        const bag = await warehouse.getBag();
+        return warehouse.getBagItems(bag)
+            .filter((item: any) => toNum(item.id) === targetId)
+            .reduce((sum: number, item: any) => sum + toNum(item.count), 0);
+    } catch {
+        return 0;
+    }
+}
+
 async function getOverviewData(): Promise<any> {
     const restaurant = await getRestaurantRaw();
     if (!restaurant) return { exists: false, status: 0, serverTime: getServerTimeSec() };
-    const [recipe, employ, study, events, friends, bag] = await Promise.all([
+    const [recipe, employ, study, events, friends, bag, currencies] = await Promise.all([
         safe(getRecipeRaw, null),
         safe(getEmployRaw, null),
         safe(getStudyRaw, null),
         safe(getActivityTaskEvents, []),
         safe(getFriendsPlain, []),
         safe(() => warehouse.getBag(), null),
+        safe(() => readRestaurantCurrencies(), { foodCoin: 0, chefTicket: 0, clockSeconds: 0, diamond: 0 }),
     ]);
     const bagItems = bag ? warehouse.getBagItems(bag) : [];
     const itemCount = (id: number) => bagItems.filter((item: any) => toNum(item.id) === id)
         .reduce((sum: number, item: any) => sum + toNum(item.count), 0);
     const assetIds = [1034, 1036, 1035, 1004];
+    // 四币余额以餐厅场景背包为准（钻石共用，缺失时已在 readRestaurantCurrencies 内回退）。
+    const sceneCount: Record<number, number> = {
+        1034: currencies.foodCoin,
+        1036: currencies.chefTicket,
+        1035: currencies.clockSeconds,
+        1004: currencies.diamond,
+    };
     const assets = assetIds.map(id => ({
-        id, name: String(getItemById(id)?.name || ''), count: itemCount(id), image: String(getItemImageById(id) || ''),
+        id, name: String(getItemById(id)?.name || ''),
+        count: sceneCount[id] !== undefined ? sceneCount[id] : itemCount(id),
+        image: String(getItemImageById(id) || ''),
     }));
     const profile = restaurant.profile || {};
     const level = toNum(profile.level);
@@ -436,16 +625,28 @@ async function getOverviewData(): Promise<any> {
 }
 
 async function getUsableItems(): Promise<any[]> {
-    const reply = await warehouse.getBag();
-    const bag = warehouse.getBagItems(reply);
+    // 优先读餐厅场景背包（scene=3），道具与使用配置都在餐厅场景里；缺失时回退农场背包。
+    const sceneReply = await safe(() => rpc('bag', { global_scene_id: 3 }), null);
+    let source: any[] = [];
+    if (sceneReply) {
+        source = [
+            ...(Array.isArray(sceneReply.virtual_items) ? sceneReply.virtual_items : []),
+            ...(Array.isArray(sceneReply.physical_items) ? sceneReply.physical_items : []),
+        ];
+    }
+    if (!source.length) {
+        const bag = await safe(() => warehouse.getBag(), null);
+        source = bag ? warehouse.getBagItems(bag) : [];
+    }
     const useConfig = new Map<number, any>();
     for (const row of list(cfg.getRestaurantItemUseConfigs())) if (String(row.scene || '').includes('餐厅')) useConfig.set(toNum(row.item_id), row);
-    return bag.map((item: any) => {
-        const id = toNum(item.id);
+    return source.map((item: any) => {
+        const id = toNum(item?.id ?? item?.item_id);
         const config = useConfig.get(id);
         if (!config) return null;
         return {
-            itemId: id, count: toNum(item.count), name: String(getItemById(id)?.name || cfg.getRestaurantIngredient(id)?.name || `道具 #${id}`),
+            itemId: id, count: toNum(item?.count), uid: toNum(item?.uid),
+            name: String(getItemById(id)?.name || cfg.getRestaurantIngredient(id)?.name || `道具 #${id}`),
             image: String(getItemImageById(id) || ''), useId: toNum(config.id), effect: String(config.effect || ''),
             scene: String(config.scene || ''),
         };
@@ -472,5 +673,6 @@ module.exports = {
     getRestaurantRaw, getRecipeRaw, getEmployRaw, getStudyRaw, getStaffCandidatesRaw,
     getBuilderRaw, getActivityTaskEvents, getFriendsRaw, getFriendsPlain,
     getOverviewData, getRecipesData, getStaffData, getBuildData, getStudyData, getEventsData, getUsableItems, getPage, getGrowthFundEvents, getInviteGiftEvents,
+    readRestaurantCurrencies, getRestaurantItemBalance,
     flattenActivityGroups, taskEventsFromReply, decorateDish, recipeList, plain, list, ms, toNum, cfg, errText,
 };

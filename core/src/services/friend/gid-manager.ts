@@ -326,6 +326,12 @@ export async function fetchQqFriendsByLegacyMethod(priority: 'low' | 'normal' = 
         return extractReplyFriends(await fetchAllFriendsForScene(1, priority));
     } catch (e: any) {
         if (e instanceof GatewayError || e?.name === 'GatewayError' || typeof e?.errorMessage === 'string') lastGatewayError = e;
+        // QQ 区 FriendService.GetAll 已废弃（1000020 请求参数错误），这不是故障：
+        // 视为「无数据」交回上层走已知好友 GID 通道，避免整轮巡查因旧接口报错而失败。
+        if (String(e?.message || e || '').includes('1000020')) {
+            errors.push('GetAll: 接口已废弃(1000020)，改用已知好友 GID 通道');
+            return [];
+        }
         errors.push(`GetAll: ${e.message}`);
     }
 
