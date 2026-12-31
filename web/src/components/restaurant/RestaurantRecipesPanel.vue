@@ -55,7 +55,9 @@ const filtered = computed(() => dishes.value.filter((dish) => {
 }))
 const slots = computed(() => [...mainSlots.value, ...sideSlots.value])
 const stateText = (dish: any) => {
-  // recipe_state 语义（服务端下发，2026-12-31 实测校准）：
+  // 配餐不靠试配/研发解锁，服务端 recipe_state 恒为 0；后端已按餐厅等级换算为 levelUnlocked。
+  if (dish.levelUnlocked !== undefined) return dish.levelUnlocked ? '已解锁' : '等级不足'
+  // 主餐 recipe_state 语义（服务端下发，2026-12-31 实测校准）：
   //   0 = 未解锁（等级不够或不属于当前选中菜系）→ 试配必被拒 1054204/1054203
   //   1 = 已解锁可研发（需先试配成功解锁配方）→ 唯一能试配/研发的状态
   //   2 = 已掌握  3 = 等级不足  4 = 研发中
@@ -64,6 +66,7 @@ const stateText = (dish: any) => {
   return ['未知', '可研发', '已掌握', '等级不足', '研发中'][state] || '未知'
 }
 const stateClass = (dish: any) => {
+  if (dish.levelUnlocked !== undefined) return dish.levelUnlocked ? 'text-green-600' : 'text-gray-400'
   const state = Number(dish.recipeState)
   if (state === 0) return 'text-gray-400'
   return state === 2 ? 'text-green-600' : state === 4 ? 'text-amber-600' : state === 1 ? 'text-blue-600' : 'text-gray-400'
@@ -71,6 +74,13 @@ const stateClass = (dish: any) => {
 // 只有服务端标记「可研发」（recipe_state === 1）的菜才能试配/研发。
 // 未解锁（state=0）或等级不足（state=3）时点试配必然被服务端拒绝。
 const unlocked = (dish: any) => Number(dish.recipeState) === 1
+const canReplace = (dish: any) => Number(dish.recipeState) === 2 || dish.levelUnlocked === true
+const hintText = (dish: any) => {
+  if (dish.levelUnlocked !== undefined) {
+    return dish.levelUnlocked ? '可直接上架到配餐槽' : `餐厅等级达到 ${dish.requiredLevel || '?'} 级后解锁`
+  }
+  return Number(dish.recipeState) === 3 ? '等级不足，升级餐厅后可试配' : '达到解锁条件（等级/菜系）后可试配'
+}
 function slotName(slot: any) { return `${slot.slot_type === 1 ? '主餐' : '配餐'}槽 ${slot.slot_id}` }
 
 async function load(force = true) { if (currentAccountId.value) await restaurantStore.load(currentAccountId.value, 'recipes', force) }
@@ -184,7 +194,7 @@ onMounted(() => { void load() })
       <div class="farm-card rounded-2xl p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="flex items-center gap-2 text-lg font-bold"><span class="i-carbon-book text-amber-600" />菜谱 <small class="text-sm text-gray-500 font-normal">{{ data?.cuisine?.name || '未选菜系' }} · 已掌握 {{ dishes.filter((dish: any) => Number(dish.recipeState) === 2).length }} 道</small></h3>
+            <h3 class="flex items-center gap-2 text-lg font-bold"><span class="i-carbon-book text-amber-600" />菜谱 <small class="text-sm text-gray-500 font-normal">{{ data?.cuisine?.name || '未选菜系' }} · 餐厅等级 {{ data?.restaurantLevel || '?' }} · 已掌握/解锁 {{ dishes.filter((dish: any) => Number(dish.recipeState) === 2).length }} 道</small></h3>
             <p class="mt-1 text-xs text-gray-500">研发新菜、给已掌握菜品换槽和补货；自动研发可在餐厅策略中开启。</p>
           </div>
           <NButton size="small" :loading="loadingPage === 'recipes'" @click="load()"><span class="i-carbon-renew" />刷新菜谱</NButton>
@@ -244,8 +254,8 @@ onMounted(() => { void load() })
               <NButton v-if="unlocked(dish) && Number(dish.ingredientCount) > 0" size="tiny" :disabled="busy" @click="openTrial(dish)">试配</NButton>
               <NButton v-if="Number(dish.recipeState) === 1" size="tiny" type="primary" :disabled="busy" @click="research(dish)">研发</NButton>
               <NButton v-if="Number(dish.recipeState) === 4" size="tiny" :disabled="busy" @click="speedUp(dish)">加速</NButton>
-              <NButton v-if="Number(dish.recipeState) === 2" size="tiny" :disabled="busy" @click="replaceDish(dish)">上架 / 替换</NButton>
-              <span v-if="!unlocked(dish)" class="self-center text-[11px] text-gray-400">{{ Number(dish.recipeState) === 3 ? '等级不足，升级餐厅后可试配' : '达到解锁条件（等级/菜系）后可试配' }}</span>
+              <NButton v-if="canReplace(dish)" size="tiny" :disabled="busy" @click="replaceDish(dish)">上架 / 替换</NButton>
+              <span v-else class="self-center text-[11px] text-gray-400">{{ hintText(dish) }}</span>
             </div>
           </article>
         </div>

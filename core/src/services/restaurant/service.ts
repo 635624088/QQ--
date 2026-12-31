@@ -238,15 +238,22 @@ function recipeList(overview: any): any[] {
     }).filter(Boolean);
 }
 
-function decorateDish(row: any, progress?: any) {
+function decorateDish(row: any, progress?: any, restaurantLevel = 0) {
     const idle = cfg.getRestaurantDish(toNum(row?.dish_id));
-    const state = progress ? toNum(progress.recipe_state) : 0;
+    // 配餐（dish_type=配餐，190xxxx）不通过试配/研发解锁：服务端 recipe_state 恒为 0，
+    // 真正的解锁条件是 cond 里的餐厅等级（如「餐厅等级:10」），达标即可直接上架。
+    // 这里按餐厅等级换算成与主餐一致的状态（2=已解锁可上架，3=等级不足），避免面板全显示未解锁。
+    const isSide = idle?.dish_type === '配餐';
+    const requiredLevel = toNum(String(idle?.cond || '').match(/餐厅等级\s*[:：]\s*(\d+)/)?.[1] || 0);
+    const levelUnlocked = isSide ? (requiredLevel > 0 && restaurantLevel >= requiredLevel) : undefined;
+    const state = isSide ? (levelUnlocked ? 2 : 3) : (progress ? toNum(progress.recipe_state) : 0);
     return {
         dishId: toNum(row?.dish_id), name: idle?.name || `菜品 #${toNum(row?.dish_id)}`, type: idle?.dish_type || '',
         cuisineId: toNum(idle?.cuisine_id), description: idle?.description || '', exp: toNum(idle?.exp),
         diningTime: toNum(idle?.dining_time), cookTime: toNum(idle?.cook_time), cond: idle?.cond || '',
         buyPrice: idle?.buy_price || '', sellPrice: idle?.sell_price || '', researchCost: idle?.research_cost || '',
         proficiencyCap: toNum(idle?.proficiency_cap), recipeState: state, proficiency: toNum(progress?.proficiency),
+        requiredLevel, levelUnlocked,
         hasRedDot: !!progress?.has_red_dot, learnSource: toNum(progress?.learn_source),
         researchProgress: progress?.research_progress ? {
             startAtMs: toNum(progress.research_progress.start_at_ms), durationMs: toNum(progress.research_progress.duration_ms),
@@ -263,14 +270,15 @@ function decorateDish(row: any, progress?: any) {
     };
 }
 
-function dishCatalog(overview: any) {
+function dishCatalog(overview: any, restaurantLevel = 0) {
     const progressMap = new Map<number, any>();
     for (const p of recipeList(overview)) progressMap.set(toNum(p.dish_id), p);
-    return cfg.dishes.map((row: any) => decorateDish(row, progressMap.get(toNum(row.dish_id))));
+    return cfg.dishes.map((row: any) => decorateDish(row, progressMap.get(toNum(row.dish_id)), restaurantLevel));
 }
 
 async function getRecipesData(): Promise<any> {
     const [overview, restaurant] = await Promise.all([getRecipeRaw(), safe(getRestaurantRaw, null)]);
+    const restaurantLevel = toNum(restaurant?.profile?.level);
     return {
         overview: plain('RecipeProgressOverview', overview),
         slots: restaurant?.dish_slots ? plain('DishSlots', restaurant.dish_slots) : { main_slot: [], side_slot: [] },
@@ -278,7 +286,8 @@ async function getRecipesData(): Promise<any> {
         cuisine: cfg.getRestaurantCuisine(toNum(overview?.cuisine_id)) || null,
         cuisineChangesUsed: toNum(overview?.cuisine_changes_used),
         settings: overview?.settings || null,
-        dishes: dishCatalog(overview),
+        restaurantLevel,
+        dishes: dishCatalog(overview, restaurantLevel),
         cuisines: cfg.cuisines,
         ingredients: (cfg.ingredients || []).map((row: any) => ({
             ...row,
